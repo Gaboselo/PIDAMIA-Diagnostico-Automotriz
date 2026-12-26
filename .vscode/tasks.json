@@ -12,7 +12,7 @@
                 "-Iinclude",
                 "${workspaceFolder}/src/*.c",
                 "-o",
-                "${workspaceFolder}/pidamia.exe"
+                "${workspaceFolder}/pidamia.exe""-lm"
             ],
             "options": {
                 "cwd": "${fileDirname}"
