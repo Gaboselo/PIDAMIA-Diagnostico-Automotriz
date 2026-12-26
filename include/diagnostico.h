@@ -11,7 +11,6 @@
 
 /* =========================================================
  * CONTRATO PUBLICO DEL MOTOR DE IA (ESTUDIANTE 2)
- * Sin struct ni dependencias de sqlite3.h
  * ========================================================= */
 
 /* 1) Inicializa el motor de IA (reglas, dataset, pesos y chatbot).
@@ -45,24 +44,21 @@ int ia_diagnosticar(
     int *gravedad_final,
     float *costo_min_est,
     float *costo_max_est,
-    char recomendacion[MAX_RECOMENDACION]
-);
+    char recomendacion[MAX_RECOMENDACION]);
 
 /* 3) Funciones para el modo chatbot interactivo.
  *    Detecta sintomas en texto libre y enciende sintomas[i] = 1.
  *    Retorna la cantidad de sintomas nuevos detectados (o codigo < 0 si error). */
 int ia_chatbot_detectar_sintomas(
     const char *texto_usuario,
-    int sintomas[NUM_SINTOMAS]
-);
+    int sintomas[NUM_SINTOMAS]);
 
 /* Sugiere el indice (0..NUM_SINTOMAS-1) del siguiente sintoma util para
  * desempatar las fallas candidatas. Retorna -1 si ya no hace falta preguntar. */
 int ia_chatbot_siguiente_sintoma(
     const int sintomas[NUM_SINTOMAS],
     const int ya_preguntado[NUM_SINTOMAS],
-    const float prob_fallas[NUM_FALLAS]
-);
+    const float prob_fallas[NUM_FALLAS]);
 
 /* 4) Libera memoria dinamica interna del motor de IA al cerrar el programa. */
 void ia_liberar(void);
