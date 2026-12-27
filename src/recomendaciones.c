@@ -254,16 +254,22 @@ int rec_evaluar_gravedad(
             gravedad++;
         }
     }
-    else if (kilometraje >= 200000.0f && prob >= 0.65f)
+    else
     {
-        if (gravedad < GRAVEDAD_CRITICA)
+        if (kilometraje >= 200000.0f && prob >= 0.65f)
         {
-            gravedad++;
+            if (gravedad < GRAVEDAD_CRITICA)
+            {
+                gravedad++;
+            }
         }
-    }
-    else if (mantenimiento_al_dia == 0 && prob >= 0.75f && gravedad == GRAVEDAD_ALTA)
-    {
-        gravedad = GRAVEDAD_CRITICA;
+        else
+        {
+            if (mantenimiento_al_dia == 0 && prob >= 0.75f && gravedad == GRAVEDAD_ALTA)
+            {
+                gravedad = GRAVEDAD_CRITICA;
+            }
+        }
     }
 
     return gravedad;
@@ -290,9 +296,12 @@ int rec_generar_mensaje(
     {
         prob = 0.0f;
     }
-    else if (prob > 1.0f)
+    else
     {
-        prob = 1.0f;
+        if (prob > 1.0f)
+        {
+            prob = 1.0f;
+        }
     }
     pct = (int)(prob * 100.0f + 0.5f);
 
@@ -310,25 +319,28 @@ int rec_generar_mensaje(
             emergencia,
             base);
     }
-    else if (gravedad == GRAVEDAD_ALTA && emergencia[0] != '\0')
-    {
-        snprintf(
-            salida,
-            MAX_RECOMENDACION,
-            "[Prioridad Alta - %d%%] %s %s",
-            pct,
-            base,
-            emergencia);
-    }
     else
     {
-        snprintf(
-            salida,
-            MAX_RECOMENDACION,
-            "[Gravedad %s - %d%%] %s",
-            rec_nombre_gravedad(gravedad),
-            pct,
-            base);
+        if (gravedad == GRAVEDAD_ALTA && emergencia[0] != '\0')
+        {
+            snprintf(
+                salida,
+                MAX_RECOMENDACION,
+                "[Prioridad Alta - %d%%] %s %s",
+                pct,
+                base,
+                emergencia);
+        }
+        else
+        {
+            snprintf(
+                salida,
+                MAX_RECOMENDACION,
+                "[Gravedad %s - %d%%] %s",
+                rec_nombre_gravedad(gravedad),
+                pct,
+                base);
+        }
     }
 
     return 0;

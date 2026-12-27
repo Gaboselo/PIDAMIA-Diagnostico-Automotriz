@@ -4,6 +4,9 @@
 #include "constante.h"
 #include "recomendaciones.h"
 #include "sistema_experto.h"
+#include "probabilidades.h"
+#include "clasificadores.h"
+#include "red_neuronal.h"
 
 static void probar_recomendaciones(void)
 {
@@ -126,9 +129,131 @@ static void probar_sistema_experto(void)
     printf("[OK] Pruebas del sistema experto correctas.\n");
 }
 
+static void probar_probabilidades(void)
+{
+    int sint[NUM_SINTOMAS] = {0};
+    float p_datos[NUM_FALLAS];
+    float cert[NUM_FALLAS];
+    float p_final[NUM_FALLAS];
+    float prio[NUM_FALLAS];
+    int gmin[NUM_FALLAS];
+    int grav[NUM_FALLAS];
+    int ranking[NUM_FALLAS];
+    int n, i;
+    float suma = 0.0f;
+    float conf;
+
+    printf("\n=== Prueba Paso 3b: Motor de Probabilidades ===\n");
+
+    n = prob_cargar_dataset("data/dataset.csv");
+    printf("Casos cargados en dataset: %d\n", n);
+    assert(n == 450);
+    assert(prob_cargar_dataset("no_existe.csv") == -1);
+
+    /* Caso: humo negro + perdida de potencia + corcobeo -> inyeccion */
+    sint[SINT_HUMO_NEGRO] = 1;
+    sint[SINT_PERDIDA_POTENCIA] = 1;
+    sint[SINT_CORCOBEO] = 1;
+
+    assert(prob_calcular(sint, p_datos) == 0);
+    for (i = 0; i < NUM_FALLAS; i++)
+    {
+        suma += p_datos[i];
+    }
+    assert(suma > 0.99f && suma < 1.01f);
+
+    /* Combinar con sistema experto y sacar prioridad de reparacion */
+    assert(se_cargar_reglas("data/reglas.txt") >= 100);
+    assert(se_inferir(sint, cert, gmin) > 0);
+    assert(prob_combinar_certeza(p_datos, cert, p_final) == 0);
+
+    for (i = 0; i < NUM_FALLAS; i++)
+    {
+        grav[i] = rec_gravedad_base(i);
+        if (gmin[i] > grav[i])
+        {
+            grav[i] = gmin[i];
+        }
+    }
+
+    assert(prob_prioridad_reparacion(p_final, grav, prio, ranking) == 0);
+    conf = prob_nivel_confianza(p_final);
+
+    printf("Top 3 fallas (confianza %.1f%%):\n", conf * 100.0f);
+    for (i = 0; i < 3; i++)
+    {
+        int id = ranking[i];
+        printf("  %d) %-28s | prob: %5.1f%% | prio: %.2f\n",
+               i + 1, rec_nombre_falla(id), p_final[id] * 100.0f, prio[id]);
+    }
+    assert(ranking[0] == FALLA_SISTEMA_INYECCION);
+    assert(conf > 0.5f);
+
+    se_liberar();
+    printf("[OK] Pruebas de probabilidades correctas.\n");
+}
+
+static void probar_clasificadores(void)
+{
+    int sint[NUM_SINTOMAS] = {0};
+    int mejor, pred;
+
+    printf("\n=== Prueba Paso 4: Clasificadores ===\n\n");
+    assert(clf_cargar_dataset("data/dataset.csv") >= 400);
+    assert(clf_entrenar_todos() == 0);
+    mejor = clf_comparar();
+    assert(mejor >= 0 && mejor < NUM_CLASIFICADORES);
+    assert(clf_precision(mejor) > 0.5f);
+
+    sint[SINT_HUMO_NEGRO] = 1;
+    sint[SINT_PERDIDA_POTENCIA] = 1;
+    pred = clf_predecir(mejor, sint);
+    printf("Prediccion con humo negro + perdida de potencia: %s\n", rec_nombre_falla(pred));
+    assert(pred >= 0 && pred < NUM_FALLAS);
+    printf("[OK] Pruebas de clasificadores correctas.\n");
+}
+
+static void probar_red_neuronal(void)
+{
+    int sint[NUM_SINTOMAS] = {0};
+    float prob[NUM_FALLAS];
+    float prob2[NUM_FALLAS];
+    float pf, pr;
+    int falla, falla2, riesgo, riesgo2;
+
+    printf("\n=== Prueba Paso 5: Red Neuronal (MLP) ===\n\n");
+    assert(rn_cargar_dataset("data/dataset.csv") >= 400);
+    assert(rn_entrenar(RN_EPOCAS, RN_TASA) == 0);
+
+    pf = rn_precision_fallas();
+    pr = rn_precision_riesgo();
+    printf("Red %d-%d-%d | precision fallas: %.1f%% | precision riesgo: %.1f%%\n",
+           RN_ENTRADAS, RN_OCULTAS, RN_SALIDAS, pf * 100.0f, pr * 100.0f);
+    assert(pf > 0.6f);
+
+    sint[SINT_HUMO_BLANCO] = 1;
+    sint[SINT_RECALENTAMIENTO] = 1;
+    falla = rn_predecir(sint, 150000.0f, 0, 9.5f, prob, &riesgo);
+    printf("Humo blanco + recalentamiento -> %s (%.1f%%), riesgo %d\n",
+           rec_nombre_falla(falla), prob[falla] * 100.0f, riesgo);
+    assert(falla >= 0 && falla < NUM_FALLAS);
+    assert(riesgo >= 1 && riesgo <= 4);
+
+    /* guardar, recargar y comprobar que predice igual */
+    assert(rn_guardar_pesos("data/pesos_rn.bin") == 0);
+    assert(rn_cargar_pesos("data/pesos_rn.bin") == 0);
+    falla2 = rn_predecir(sint, 150000.0f, 0, 9.5f, prob2, &riesgo2);
+    assert(falla2 == falla && riesgo2 == riesgo);
+    assert(prob2[falla] == prob[falla]);
+    printf("[OK] Pruebas de red neuronal correctas.\n");
+}
+
 int main(void)
 {
     probar_recomendaciones();
     probar_sistema_experto();
+    probar_probabilidades();
+    probar_clasificadores();
+    probar_red_neuronal();
     return 0;
 }
