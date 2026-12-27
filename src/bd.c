@@ -69,11 +69,54 @@ void bd_cerrar(sqlite3 *db) {
     }
 }
 
+static int tabla_tiene_columna(sqlite3 *db, const char *tabla, const char *columna) {
+    char sql[128];
+    sqlite3_stmt *consulta = NULL;
+    int encontrada = 0;
+
+    snprintf(sql, sizeof(sql), "PRAGMA table_info(%s);", tabla);
+    if (sqlite3_prepare_v2(db, sql, -1, &consulta, NULL) != SQLITE_OK) {
+        return 0;
+    }
+
+    while (sqlite3_step(consulta) == SQLITE_ROW) {
+        const unsigned char *nombre_actual = sqlite3_column_text(consulta, 1);
+        if (nombre_actual != NULL && strcmp((const char *)nombre_actual, columna) == 0) {
+            encontrada = 1;
+            break;
+        }
+    }
+    sqlite3_finalize(consulta);
+    return encontrada;
+}
+
 int bd_inicializar_esquema(sqlite3 *db) {
     static const char *SQL_ESQUEMA =
         "PRAGMA foreign_keys = ON;"
+        "CREATE TABLE IF NOT EXISTS marcas ("
+        "    id_marca             INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "    nombre               TEXT NOT NULL UNIQUE COLLATE NOCASE,"
+        "    pais_origen          TEXT NOT NULL DEFAULT 'Desconocido',"
+        "    activa               INTEGER NOT NULL DEFAULT 1 CHECK (activa IN (0, 1))"
+        ");"
+        "CREATE TABLE IF NOT EXISTS modelos ("
+        "    id_modelo            INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "    id_marca             INTEGER NOT NULL,"
+        "    nombre               TEXT NOT NULL COLLATE NOCASE,"
+        "    segmento             TEXT NOT NULL DEFAULT 'Sedan',"
+        "    anio_inicio          INTEGER NOT NULL DEFAULT 1990 CHECK (anio_inicio BETWEEN 1950 AND 2026),"
+        "    anio_fin             INTEGER NOT NULL DEFAULT 2026 CHECK (anio_fin BETWEEN 1950 AND 2026 AND anio_fin >= anio_inicio),"
+        "    combustible_tipico   INTEGER NOT NULL DEFAULT 1 CHECK (combustible_tipico BETWEEN 1 AND 4),"
+        "    transmision_tipica   INTEGER NOT NULL DEFAULT 1 CHECK (transmision_tipica IN (1, 2)),"
+        "    consumo_referencia   REAL NOT NULL DEFAULT 12.0 CHECK (consumo_referencia > 0),"
+        "    activo               INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1)),"
+        "    UNIQUE (id_marca, nombre),"
+        "    FOREIGN KEY (id_marca) REFERENCES marcas(id_marca) ON DELETE RESTRICT"
+        ");"
         "CREATE TABLE IF NOT EXISTS vehiculos ("
         "    id_vehiculo          INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "    id_marca             INTEGER,"
+        "    id_modelo            INTEGER,"
         "    marca                TEXT NOT NULL,"
         "    modelo               TEXT NOT NULL,"
         "    anio                 INTEGER NOT NULL CHECK (anio BETWEEN 1950 AND 2026),"
@@ -84,7 +127,9 @@ int bd_inicializar_esquema(sqlite3 *db) {
         "    consumo              REAL NOT NULL CHECK (consumo > 0),"
         "    mantenimiento_al_dia INTEGER NOT NULL CHECK (mantenimiento_al_dia IN (0, 1)),"
         "    activo               INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1)),"
-        "    fecha_registro       TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))"
+        "    fecha_registro       TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),"
+        "    FOREIGN KEY (id_marca) REFERENCES marcas(id_marca),"
+        "    FOREIGN KEY (id_modelo) REFERENCES modelos(id_modelo)"
         ");"
         "CREATE TABLE IF NOT EXISTS sintomas ("
         "    id_sintoma           INTEGER PRIMARY KEY CHECK (id_sintoma BETWEEN 0 AND 18),"
@@ -121,12 +166,28 @@ int bd_inicializar_esquema(sqlite3 *db) {
         "    FOREIGN KEY (id_diagnostico) REFERENCES diagnosticos(id_diagnostico) ON DELETE CASCADE,"
         "    FOREIGN KEY (id_sintoma) REFERENCES sintomas(id_sintoma)"
         ");"
+        "CREATE INDEX IF NOT EXISTS idx_modelos_marca          ON modelos(id_marca, nombre);"
         "CREATE INDEX IF NOT EXISTS idx_vehiculos_activo_marca ON vehiculos(activo, marca, modelo);"
         "CREATE INDEX IF NOT EXISTS idx_diag_vehiculo_fecha    ON diagnosticos(id_vehiculo, fecha);"
         "CREATE INDEX IF NOT EXISTS idx_diag_falla             ON diagnosticos(id_falla_principal);"
         "CREATE INDEX IF NOT EXISTS idx_diagsint_sintoma       ON diagnostico_sintomas(id_sintoma);";
 
-    return ejecutar_sql_simple(db, SQL_ESQUEMA);
+    if (ejecutar_sql_simple(db, SQL_ESQUEMA) != BD_OK) {
+        return BD_ERR_SQL;
+    }
+
+    if (!tabla_tiene_columna(db, "vehiculos", "id_marca")) {
+        if (ejecutar_sql_simple(db, "ALTER TABLE vehiculos ADD COLUMN id_marca INTEGER REFERENCES marcas(id_marca);") != BD_OK) {
+            return BD_ERR_SQL;
+        }
+    }
+    if (!tabla_tiene_columna(db, "vehiculos", "id_modelo")) {
+        if (ejecutar_sql_simple(db, "ALTER TABLE vehiculos ADD COLUMN id_modelo INTEGER REFERENCES modelos(id_modelo);") != BD_OK) {
+            return BD_ERR_SQL;
+        }
+    }
+
+    return ejecutar_sql_simple(db, "CREATE INDEX IF NOT EXISTS idx_vehiculos_fk_marca_modelo ON vehiculos(id_marca, id_modelo);");
 }
 
 int bd_sembrar_sintomas(sqlite3 *db) {

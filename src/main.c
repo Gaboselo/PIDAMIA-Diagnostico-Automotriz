@@ -5,6 +5,7 @@
 #include "config.h"
 #include "validaciones.h"
 #include "bd.h"
+#include "marcas_modelos.h"
 #include "vehiculos.h"
 #include "sintomas.h"
 #include "estadisticas.h"
@@ -328,7 +329,8 @@ int main(void) {
 
     if (bd_inicializar_esquema(db) != BD_OK ||
         bd_sembrar_sintomas(db) != BD_OK ||
-        bd_sembrar_fallas(db) != BD_OK) {
+        bd_sembrar_fallas(db) != BD_OK ||
+        marcas_modelos_sembrar(db) != BD_OK) {
         fprintf(stderr, "Error critico: no se pudo inicializar el esquema o catalogos SQLite.\n");
         bd_cerrar(db);
         return 1;

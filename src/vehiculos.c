@@ -3,6 +3,7 @@
 #include <string.h>
 #include "vehiculos.h"
 #include "bd.h"
+#include "marcas_modelos.h"
 #include "config.h"
 #include "validaciones.h"
 
@@ -74,26 +75,41 @@ int vehiculo_registrar(
 ) {
     static const char *SQL_INSERTAR =
         "INSERT INTO vehiculos "
-        "(marca, modelo, anio, kilometraje, tipo_combustible, tipo_transmision, "
-        " estado_general, consumo, mantenimiento_al_dia, activo) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1);";
+        "(id_marca, id_modelo, marca, modelo, anio, kilometraje, tipo_combustible, "
+        " tipo_transmision, estado_general, consumo, mantenimiento_al_dia, activo) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1);";
 
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
+    char marca_canonica[MAX_STR];
+    char modelo_canonico[MAX_STR];
+    int id_marca = 0, id_modelo = 0, resultado;
 
+    resultado = marcas_modelos_asegurar(
+        db, marca, modelo, anio, tipo_combustible, tipo_transmision, consumo,
+        &id_marca, &id_modelo,
+        marca_canonica, sizeof(marca_canonica),
+        modelo_canonico, sizeof(modelo_canonico)
+    );
+    if (resultado != BD_OK) {
+        return resultado;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_text(consulta, 1, marca, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(consulta, 2, modelo, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(consulta, 3, anio);
-    sqlite3_bind_double(consulta, 4, (double)kilometraje);
-    sqlite3_bind_int(consulta, 5, tipo_combustible);
-    sqlite3_bind_int(consulta, 6, tipo_transmision);
-    sqlite3_bind_int(consulta, 7, estado_general);
-    sqlite3_bind_double(consulta, 8, (double)consumo);
-    sqlite3_bind_int(consulta, 9, mantenimiento_al_dia);
+    sqlite3_bind_int(consulta, 1, id_marca);
+    sqlite3_bind_int(consulta, 2, id_modelo);
+    sqlite3_bind_text(consulta, 3, marca_canonica, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(consulta, 4, modelo_canonico, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 5, anio);
+    sqlite3_bind_double(consulta, 6, (double)kilometraje);
+    sqlite3_bind_int(consulta, 7, tipo_combustible);
+    sqlite3_bind_int(consulta, 8, tipo_transmision);
+    sqlite3_bind_int(consulta, 9, estado_general);
+    sqlite3_bind_double(consulta, 10, (double)consumo);
+    sqlite3_bind_int(consulta, 11, mantenimiento_al_dia);
 
     if (sqlite3_step(consulta) != SQLITE_DONE) {
         sqlite3_finalize(consulta);
@@ -170,28 +186,43 @@ int vehiculo_editar(
 ) {
     static const char *SQL_ACTUALIZAR =
         "UPDATE vehiculos "
-        "SET marca = ?, modelo = ?, anio = ?, kilometraje = ?, tipo_combustible = ?, "
-        "    tipo_transmision = ?, estado_general = ?, consumo = ?, mantenimiento_al_dia = ? "
+        "SET id_marca = ?, id_modelo = ?, marca = ?, modelo = ?, anio = ?, kilometraje = ?, "
+        "    tipo_combustible = ?, tipo_transmision = ?, estado_general = ?, "
+        "    consumo = ?, mantenimiento_al_dia = ? "
         "WHERE id_vehiculo = ?;";
 
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
-    int cambios;
+    char marca_canonica[MAX_STR];
+    char modelo_canonico[MAX_STR];
+    int id_marca = 0, id_modelo = 0, resultado, cambios;
 
+    resultado = marcas_modelos_asegurar(
+        db, marca, modelo, anio, tipo_combustible, tipo_transmision, consumo,
+        &id_marca, &id_modelo,
+        marca_canonica, sizeof(marca_canonica),
+        modelo_canonico, sizeof(modelo_canonico)
+    );
+    if (resultado != BD_OK) {
+        return resultado;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_text(consulta, 1, marca, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(consulta, 2, modelo, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(consulta, 3, anio);
-    sqlite3_bind_double(consulta, 4, (double)kilometraje);
-    sqlite3_bind_int(consulta, 5, tipo_combustible);
-    sqlite3_bind_int(consulta, 6, tipo_transmision);
-    sqlite3_bind_int(consulta, 7, estado_general);
-    sqlite3_bind_double(consulta, 8, (double)consumo);
-    sqlite3_bind_int(consulta, 9, mantenimiento_al_dia);
-    sqlite3_bind_int(consulta, 10, id_vehiculo);
+    sqlite3_bind_int(consulta, 1, id_marca);
+    sqlite3_bind_int(consulta, 2, id_modelo);
+    sqlite3_bind_text(consulta, 3, marca_canonica, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(consulta, 4, modelo_canonico, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 5, anio);
+    sqlite3_bind_double(consulta, 6, (double)kilometraje);
+    sqlite3_bind_int(consulta, 7, tipo_combustible);
+    sqlite3_bind_int(consulta, 8, tipo_transmision);
+    sqlite3_bind_int(consulta, 9, estado_general);
+    sqlite3_bind_double(consulta, 10, (double)consumo);
+    sqlite3_bind_int(consulta, 11, mantenimiento_al_dia);
+    sqlite3_bind_int(consulta, 12, id_vehiculo);
 
     if (sqlite3_step(consulta) != SQLITE_DONE) {
         sqlite3_finalize(consulta);
@@ -474,25 +505,48 @@ int vehiculo_cargar_arreglos(
 
 static void flujo_registrar(sqlite3 *db) {
     char marca[MAX_STR], modelo[MAX_STR];
+    int modo_marca, combustible_sugerido = 0, transmision_sugerida = 0;
+    float consumo_sugerido = 0.0f;
     int anio, combustible, transmision, estado, mantenimiento;
     int id_nuevo = 0, resultado;
     float kilometraje, consumo;
 
     printf("\n--- Registrar Nuevo Vehiculo ---\n");
-    leer_cadena_segura("Marca: ", marca, MAX_STR);
-    leer_cadena_segura("Modelo: ", modelo, MAX_STR);
+    printf("1. Seleccionar marca y modelo del catalogo SQLite\n");
+    printf("2. Ingresar marca y modelo manualmente\n");
+    modo_marca = leer_entero_rango("Seleccione modo: ", 1, 2);
+
+    if (modo_marca == 1) {
+        marcas_modelos_seleccionar_consola(
+            db, marca, sizeof(marca), modelo, sizeof(modelo),
+            &combustible_sugerido, &transmision_sugerida, &consumo_sugerido
+        );
+    } else {
+        leer_cadena_segura("Marca: ", marca, MAX_STR);
+        leer_cadena_segura("Modelo: ", modelo, MAX_STR);
+    }
+
     anio = leer_entero_rango("Anio: ", ANIO_MIN, ANIO_MAX);
     kilometraje = leer_flotante_rango("Kilometraje (km): ", 0.0f, 2000000.0f);
-    combustible = leer_entero_rango(
-        "Combustible (1=Gasolina, 2=Diesel, 3=Hibrido, 4=Electrico): ",
-        COMB_GASOLINA, COMB_ELECTRICO);
-    transmision = leer_entero_rango(
-        "Transmision (1=Manual, 2=Automatica): ",
-        TRANS_MANUAL, TRANS_AUTOMATICA);
+
+    if (combustible_sugerido > 0 &&
+        leer_confirmacion("Usar combustible, transmision y consumo sugeridos por el catalogo?")) {
+        combustible = combustible_sugerido;
+        transmision = transmision_sugerida;
+        consumo = consumo_sugerido;
+    } else {
+        combustible = leer_entero_rango(
+            "Combustible (1=Gasolina, 2=Diesel, 3=Hibrido, 4=Electrico): ",
+            COMB_GASOLINA, COMB_ELECTRICO);
+        transmision = leer_entero_rango(
+            "Transmision (1=Manual, 2=Automatica): ",
+            TRANS_MANUAL, TRANS_AUTOMATICA);
+        consumo = leer_flotante_rango("Consumo promedio (km/L): ", 0.5f, 150.0f);
+    }
+
     estado = leer_entero_rango(
         "Estado general (1=Excelente, 2=Bueno, 3=Regular, 4=Deficiente): ",
         EST_EXCELENTE, EST_DEFICIENTE);
-    consumo = leer_flotante_rango("Consumo promedio (km/L): ", 0.5f, 150.0f);
     mantenimiento = leer_confirmacion("Mantenimiento al dia?");
 
     resultado = vehiculo_registrar(db, marca, modelo, anio, kilometraje,
@@ -507,6 +561,8 @@ static void flujo_registrar(sqlite3 *db) {
 
 static void flujo_editar(sqlite3 *db) {
     char marca[MAX_STR], modelo[MAX_STR];
+    int modo_marca, combustible_sugerido = 0, transmision_sugerida = 0;
+    float consumo_sugerido = 0.0f;
     int id_vehiculo, anio, combustible, transmision, estado, mantenimiento, activo, resultado;
     float kilometraje, consumo;
 
@@ -524,20 +580,41 @@ static void flujo_editar(sqlite3 *db) {
     }
 
     printf("\nEditando ID %d (%s %s, %d)\n", id_vehiculo, marca, modelo, anio);
-    leer_cadena_segura("Nueva marca: ", marca, MAX_STR);
-    leer_cadena_segura("Nuevo modelo: ", modelo, MAX_STR);
+    printf("1. Seleccionar marca y modelo del catalogo SQLite\n");
+    printf("2. Ingresar marca y modelo manualmente\n");
+    modo_marca = leer_entero_rango("Seleccione modo: ", 1, 2);
+
+    if (modo_marca == 1) {
+        marcas_modelos_seleccionar_consola(
+            db, marca, sizeof(marca), modelo, sizeof(modelo),
+            &combustible_sugerido, &transmision_sugerida, &consumo_sugerido
+        );
+    } else {
+        leer_cadena_segura("Nueva marca: ", marca, MAX_STR);
+        leer_cadena_segura("Nuevo modelo: ", modelo, MAX_STR);
+    }
+
     anio = leer_entero_rango("Nuevo anio: ", ANIO_MIN, ANIO_MAX);
     kilometraje = leer_flotante_rango("Nuevo kilometraje (km): ", 0.0f, 2000000.0f);
-    combustible = leer_entero_rango(
-        "Combustible (1=Gasolina, 2=Diesel, 3=Hibrido, 4=Electrico): ",
-        COMB_GASOLINA, COMB_ELECTRICO);
-    transmision = leer_entero_rango(
-        "Transmision (1=Manual, 2=Automatica): ",
-        TRANS_MANUAL, TRANS_AUTOMATICA);
+
+    if (combustible_sugerido > 0 &&
+        leer_confirmacion("Usar combustible, transmision y consumo sugeridos por el catalogo?")) {
+        combustible = combustible_sugerido;
+        transmision = transmision_sugerida;
+        consumo = consumo_sugerido;
+    } else {
+        combustible = leer_entero_rango(
+            "Combustible (1=Gasolina, 2=Diesel, 3=Hibrido, 4=Electrico): ",
+            COMB_GASOLINA, COMB_ELECTRICO);
+        transmision = leer_entero_rango(
+            "Transmision (1=Manual, 2=Automatica): ",
+            TRANS_MANUAL, TRANS_AUTOMATICA);
+        consumo = leer_flotante_rango("Consumo promedio (km/L): ", 0.5f, 150.0f);
+    }
+
     estado = leer_entero_rango(
         "Estado general (1=Excelente, 2=Bueno, 3=Regular, 4=Deficiente): ",
         EST_EXCELENTE, EST_DEFICIENTE);
-    consumo = leer_flotante_rango("Consumo promedio (km/L): ", 0.5f, 150.0f);
     mantenimiento = leer_confirmacion("Mantenimiento al dia?");
 
     resultado = vehiculo_editar(db, id_vehiculo, marca, modelo, anio, kilometraje,
@@ -613,8 +690,9 @@ void vehiculo_menu_gestion(sqlite3 *db) {
         printf("4. Editar vehiculo\n");
         printf("5. Eliminar vehiculo (logico)\n");
         printf("6. Reactivar vehiculo\n");
+        printf("7. Catalogo de marcas y modelos\n");
         printf("0. Volver\n");
-        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 6);
+        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 7);
 
         if (opcion == 1) flujo_registrar(db);
         if (opcion == 2) vehiculo_listar_activos(db);
@@ -622,5 +700,6 @@ void vehiculo_menu_gestion(sqlite3 *db) {
         if (opcion == 4) flujo_editar(db);
         if (opcion == 5) flujo_eliminar_logico(db);
         if (opcion == 6) flujo_reactivar(db);
+        if (opcion == 7) marcas_modelos_menu_gestion(db);
     } while (opcion != 0);
 }
