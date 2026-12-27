@@ -2,6 +2,7 @@
 #include <assert.h>
 
 #include "constante.h"
+#include "diagnostico.h"
 #include "recomendaciones.h"
 #include "sistema_experto.h"
 #include "probabilidades.h"
@@ -248,6 +249,94 @@ static void probar_red_neuronal(void)
     printf("[OK] Pruebas de red neuronal correctas.\n");
 }
 
+static void probar_diagnostico(void)
+{
+    int sint[NUM_SINTOMAS] = {0};
+    float prob[NUM_FALLAS];
+    int ranking[NUM_FALLAS];
+    int grav = 0;
+    float cmin = 0.0f, cmax = 0.0f;
+    char msg[MAX_RECOMENDACION];
+    float suma;
+    int i;
+
+    printf("\n=== Prueba Paso 6: Motor Integrado (diagnostico.c) ===\n\n");
+
+    /* antes de inicializar debe fallar */
+    assert(ia_diagnosticar(sint, 50000.0f, 1, 12.0f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_ERR_NO_INICIALIZADO);
+    assert(ia_inicializar(NULL) == IA_ERR_PARAMETRO);
+    assert(ia_inicializar("carpeta_inexistente") == IA_ERR_ARCHIVO);
+
+    /* inicializar bien */
+    assert(ia_inicializar("data") == IA_OK);
+
+    /* parametros invalidos */
+    assert(ia_diagnosticar(NULL, 50000.0f, 1, 12.0f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_ERR_PARAMETRO);
+    assert(ia_diagnosticar(sint, -10.0f, 1, 12.0f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_ERR_PARAMETRO);
+    assert(ia_diagnosticar(sint, 50000.0f, 2, 12.0f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_ERR_PARAMETRO);
+    sint[0] = 3;
+    assert(ia_diagnosticar(sint, 50000.0f, 1, 12.0f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_ERR_PARAMETRO);
+    sint[0] = 0;
+
+    /* Caso 1: empaque de culata */
+    sint[SINT_HUMO_BLANCO] = 1;
+    sint[SINT_RECALENTAMIENTO] = 1;
+    sint[SINT_LUCES_ENCENDIDAS] = 1;
+    assert(ia_diagnosticar(sint, 165000.0f, 0, 9.0f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_OK);
+
+    suma = 0.0f;
+    for (i = 0; i < NUM_FALLAS; i++)
+    {
+        suma += prob[i];
+        if (i > 0)
+        {
+            assert(prob[ranking[i - 1]] >= prob[ranking[i]]);
+        }
+    }
+    assert(suma > 0.99f && suma < 1.01f);
+    assert(ranking[0] == FALLA_EMPAQUE_CULATA);
+    assert(grav == GRAVEDAD_CRITICA);
+    assert(cmin > 0.0f && cmax >= cmin);
+    assert(msg[0] != '\0');
+
+    printf("Caso 1 -> %s (%.1f%%) | Grav: %s | $%.0f-$%.0f USD\n  %s\n",
+           rec_nombre_falla(ranking[0]), prob[ranking[0]] * 100.0f,
+           rec_nombre_gravedad(grav), cmin, cmax, msg);
+
+    /* Caso 2: sistema de frenos */
+    for (i = 0; i < NUM_SINTOMAS; i++)
+    {
+        sint[i] = 0;
+    }
+    sint[SINT_FRENOS_SUAVES] = 1;
+    sint[SINT_VIBRACION_CARRO] = 1;
+    assert(ia_diagnosticar(sint, 70000.0f, 1, 12.5f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_OK);
+    assert(ranking[0] == FALLA_SISTEMA_FRENOS);
+    assert(grav == GRAVEDAD_CRITICA);
+    printf("Caso 2 -> %s (%.1f%%) | Grav: %s | $%.0f-$%.0f USD\n",
+           rec_nombre_falla(ranking[0]), prob[ranking[0]] * 100.0f,
+           rec_nombre_gravedad(grav), cmin, cmax);
+
+    /* Caso 3: inyeccion */
+    for (i = 0; i < NUM_SINTOMAS; i++)
+    {
+        sint[i] = 0;
+    }
+    sint[SINT_HUMO_NEGRO] = 1;
+    sint[SINT_PERDIDA_POTENCIA] = 1;
+    sint[SINT_CORCOBEO] = 1;
+    assert(ia_diagnosticar(sint, 110000.0f, 0, 8.5f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_OK);
+    assert(ranking[0] == FALLA_SISTEMA_INYECCION);
+    printf("Caso 3 -> %s (%.1f%%) | Grav: %s | $%.0f-$%.0f USD\n",
+           rec_nombre_falla(ranking[0]), prob[ranking[0]] * 100.0f,
+           rec_nombre_gravedad(grav), cmin, cmax);
+
+    /* liberar y comprobar que ya no esta inicializado */
+    ia_liberar();
+    assert(ia_diagnosticar(sint, 50000.0f, 1, 12.0f, prob, ranking, &grav, &cmin, &cmax, msg) == IA_ERR_NO_INICIALIZADO);
+    printf("[OK] Pruebas de integracion correctas.\n");
+}
+
 int main(void)
 {
     probar_recomendaciones();
@@ -255,5 +344,6 @@ int main(void)
     probar_probabilidades();
     probar_clasificadores();
     probar_red_neuronal();
+    probar_diagnostico();
     return 0;
 }
