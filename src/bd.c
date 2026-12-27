@@ -2,37 +2,32 @@
 #include <string.h>
 #include "bd.h"
 
-/* Helper interno para copiar cadenas de SQLite evitando desbordamientos */
-static void copiar_texto_seguro(char *dest, int tam_dest, const unsigned char *src) {
-    size_t len;
-    if (dest == NULL || tam_dest <= 0) {
+/* Helper interno para copiar texto de SQLite sin desbordar el arreglo destino */
+static void copiar_texto_seguro(char *destino, int tam_destino, const unsigned char *origen) {
+    size_t longitud;
+    if (destino == NULL || tam_destino <= 0) {
         return;
     }
-    if (src == NULL) {
-        dest[0] = '\0';
+    if (origen == NULL) {
+        destino[0] = '\0';
         return;
     }
-    len = strlen((const char *)src);
-    if (len >= (size_t)tam_dest) {
-        len = (size_t)tam_dest - 1;
+    longitud = strlen((const char *)origen);
+    if (longitud >= (size_t)tam_destino) {
+        longitud = (size_t)tam_destino - 1;
     }
-    memcpy(dest, src, len);
-    dest[len] = '\0';
+    memcpy(destino, origen, longitud);
+    destino[longitud] = '\0';
 }
 
 static int ejecutar_sql_simple(sqlite3 *db, const char *sql) {
-    char *err_msg = NULL;
-    int rc;
+    char *mensaje_error = NULL;
+    int resultado = sqlite3_exec(db, sql, NULL, NULL, &mensaje_error);
 
-    if (db == NULL || sql == NULL) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_exec(db, sql, NULL, NULL, &err_msg);
-    if (rc != SQLITE_OK) {
-        if (err_msg != NULL) {
-            fprintf(stderr, "  [BD Error] %s\n", err_msg);
-            sqlite3_free(err_msg);
+    if (resultado != SQLITE_OK) {
+        if (mensaje_error != NULL) {
+            fprintf(stderr, "  [BD Error] %s\n", mensaje_error);
+            sqlite3_free(mensaje_error);
         }
         return BD_ERR_SQL;
     }
@@ -40,18 +35,16 @@ static int ejecutar_sql_simple(sqlite3 *db, const char *sql) {
 }
 
 int bd_abrir(const char *ruta_db, sqlite3 **db) {
-    int rc;
-    const char *ruta_final;
+    const char *ruta_final = RUTA_BD_DEFAULT;
+    int resultado;
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
     *db = NULL;
+    if (ruta_db != NULL && ruta_db[0] != '\0') {
+        ruta_final = ruta_db;
+    }
 
-    ruta_final = (ruta_db != NULL && ruta_db[0] != '\0') ? ruta_db : RUTA_BD_DEFAULT;
-
-    rc = sqlite3_open(ruta_final, db);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_open(ruta_final, db);
+    if (resultado != SQLITE_OK) {
         fprintf(stderr, "  [BD Error] No se pudo abrir '%s': %s\n",
                 ruta_final, (*db != NULL) ? sqlite3_errmsg(*db) : "error desconocido");
         if (*db != NULL) {
@@ -133,9 +126,6 @@ int bd_inicializar_esquema(sqlite3 *db) {
         "CREATE INDEX IF NOT EXISTS idx_diag_falla             ON diagnosticos(id_falla_principal);"
         "CREATE INDEX IF NOT EXISTS idx_diagsint_sintoma       ON diagnostico_sintomas(id_sintoma);";
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
     return ejecutar_sql_simple(db, SQL_ESQUEMA);
 }
 
@@ -229,43 +219,39 @@ int bd_sembrar_sintomas(sqlite3 *db) {
         "Detonaciones irregulares, ahogo o tosido del motor al encender."
     };
 
-    static const char *SQL_INSERT =
+    static const char *SQL_INSERTAR =
         "INSERT OR IGNORE INTO sintomas (id_sintoma, nombre, categoria, descripcion) "
         "VALUES (?, ?, ?, ?);";
 
-    sqlite3_stmt *stmt = NULL;
-    int i, rc;
-
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
+    sqlite3_stmt *consulta = NULL;
+    int indice, resultado;
 
     if (ejecutar_sql_simple(db, "BEGIN IMMEDIATE;") != BD_OK) {
         return BD_ERR_SQL;
     }
 
-    rc = sqlite3_prepare_v2(db, SQL_INSERT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         ejecutar_sql_simple(db, "ROLLBACK;");
         return BD_ERR_SQL;
     }
 
-    for (i = 0; i < NUM_SINTOMAS; i++) {
-        sqlite3_reset(stmt);
-        sqlite3_clear_bindings(stmt);
-        sqlite3_bind_int(stmt, 1, ids[i]);
-        sqlite3_bind_text(stmt, 2, nombres[i], -1, SQLITE_STATIC);
-        sqlite3_bind_text(stmt, 3, categorias[i], -1, SQLITE_STATIC);
-        sqlite3_bind_text(stmt, 4, descripciones[i], -1, SQLITE_STATIC);
+    for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+        sqlite3_reset(consulta);
+        sqlite3_clear_bindings(consulta);
+        sqlite3_bind_int(consulta, 1, ids[indice]);
+        sqlite3_bind_text(consulta, 2, nombres[indice], -1, SQLITE_STATIC);
+        sqlite3_bind_text(consulta, 3, categorias[indice], -1, SQLITE_STATIC);
+        sqlite3_bind_text(consulta, 4, descripciones[indice], -1, SQLITE_STATIC);
 
-        if (sqlite3_step(stmt) != SQLITE_DONE) {
-            sqlite3_finalize(stmt);
+        if (sqlite3_step(consulta) != SQLITE_DONE) {
+            sqlite3_finalize(consulta);
             ejecutar_sql_simple(db, "ROLLBACK;");
             return BD_ERR_SQL;
         }
     }
 
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
     return ejecutar_sql_simple(db, "COMMIT;");
 }
 
@@ -373,47 +359,43 @@ int bd_sembrar_fallas(sqlite3 *db) {
         GRAVEDAD_MEDIA    /* 14 */
     };
 
-    static const char *SQL_INSERT =
+    static const char *SQL_INSERTAR =
         "INSERT OR IGNORE INTO fallas "
         "(id_falla, nombre, causas, soluciones, costo_min_usd, costo_max_usd, gravedad_base) "
         "VALUES (?, ?, ?, ?, ?, ?, ?);";
 
-    sqlite3_stmt *stmt = NULL;
-    int i, rc;
-
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
+    sqlite3_stmt *consulta = NULL;
+    int indice, resultado;
 
     if (ejecutar_sql_simple(db, "BEGIN IMMEDIATE;") != BD_OK) {
         return BD_ERR_SQL;
     }
 
-    rc = sqlite3_prepare_v2(db, SQL_INSERT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         ejecutar_sql_simple(db, "ROLLBACK;");
         return BD_ERR_SQL;
     }
 
-    for (i = 0; i < NUM_FALLAS; i++) {
-        sqlite3_reset(stmt);
-        sqlite3_clear_bindings(stmt);
-        sqlite3_bind_int(stmt, 1, ids[i]);
-        sqlite3_bind_text(stmt, 2, nombres[i], -1, SQLITE_STATIC);
-        sqlite3_bind_text(stmt, 3, causas[i], -1, SQLITE_STATIC);
-        sqlite3_bind_text(stmt, 4, soluciones[i], -1, SQLITE_STATIC);
-        sqlite3_bind_double(stmt, 5, (double)costos_min[i]);
-        sqlite3_bind_double(stmt, 6, (double)costos_max[i]);
-        sqlite3_bind_int(stmt, 7, gravedades[i]);
+    for (indice = 0; indice < NUM_FALLAS; indice++) {
+        sqlite3_reset(consulta);
+        sqlite3_clear_bindings(consulta);
+        sqlite3_bind_int(consulta, 1, ids[indice]);
+        sqlite3_bind_text(consulta, 2, nombres[indice], -1, SQLITE_STATIC);
+        sqlite3_bind_text(consulta, 3, causas[indice], -1, SQLITE_STATIC);
+        sqlite3_bind_text(consulta, 4, soluciones[indice], -1, SQLITE_STATIC);
+        sqlite3_bind_double(consulta, 5, (double)costos_min[indice]);
+        sqlite3_bind_double(consulta, 6, (double)costos_max[indice]);
+        sqlite3_bind_int(consulta, 7, gravedades[indice]);
 
-        if (sqlite3_step(stmt) != SQLITE_DONE) {
-            sqlite3_finalize(stmt);
+        if (sqlite3_step(consulta) != SQLITE_DONE) {
+            sqlite3_finalize(consulta);
             ejecutar_sql_simple(db, "ROLLBACK;");
             return BD_ERR_SQL;
         }
     }
 
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
     return ejecutar_sql_simple(db, "COMMIT;");
 }
 
@@ -430,97 +412,85 @@ int bd_guardar_diagnostico(
     const char recomendacion[MAX_RECOMENDACION],
     int *id_diagnostico_out
 ) {
-    static const char *SQL_INSERT_DIAG_CON_FECHA =
+    static const char *SQL_CON_FECHA =
         "INSERT INTO diagnosticos "
         "(id_vehiculo, fecha, id_falla_principal, prob_principal, gravedad_final, "
         " costo_min_est, costo_max_est, recomendacion) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
 
-    static const char *SQL_INSERT_DIAG_AUTO =
+    static const char *SQL_FECHA_AUTO =
         "INSERT INTO diagnosticos "
         "(id_vehiculo, id_falla_principal, prob_principal, gravedad_final, "
         " costo_min_est, costo_max_est, recomendacion) "
         "VALUES (?, ?, ?, ?, ?, ?, ?);";
 
-    static const char *SQL_INSERT_SINT =
+    static const char *SQL_SINTOMA =
         "INSERT INTO diagnostico_sintomas (id_diagnostico, id_sintoma) VALUES (?, ?);";
 
-    sqlite3_stmt *stmt_diag = NULL;
-    sqlite3_stmt *stmt_sint = NULL;
-    int usar_fecha, idx, i, rc;
-    sqlite3_int64 id_diag;
-
-    if (db == NULL || sintomas == NULL || recomendacion == NULL) {
-        return BD_ERR_PARAM;
-    }
-    if (id_vehiculo <= 0 ||
-        id_falla_principal < 0 || id_falla_principal >= NUM_FALLAS ||
-        prob_principal < 0.0f || prob_principal > 1.0f ||
-        gravedad_final < GRAVEDAD_BAJA || gravedad_final > GRAVEDAD_CRITICA ||
-        costo_min_est < 0.0f || costo_max_est < costo_min_est) {
-        return BD_ERR_PARAM;
-    }
-
-    usar_fecha = (fecha != NULL && fecha[0] != '\0');
+    sqlite3_stmt *consulta_diag = NULL;
+    sqlite3_stmt *consulta_sint = NULL;
+    int usar_fecha = (fecha != NULL && fecha[0] != '\0');
+    int columna = 1;
+    int indice, resultado;
+    sqlite3_int64 id_diagnostico;
 
     if (ejecutar_sql_simple(db, "BEGIN IMMEDIATE;") != BD_OK) {
         return BD_ERR_SQL;
     }
 
-    rc = sqlite3_prepare_v2(
+    resultado = sqlite3_prepare_v2(
         db,
-        usar_fecha ? SQL_INSERT_DIAG_CON_FECHA : SQL_INSERT_DIAG_AUTO,
+        usar_fecha ? SQL_CON_FECHA : SQL_FECHA_AUTO,
         -1,
-        &stmt_diag,
+        &consulta_diag,
         NULL
     );
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         ejecutar_sql_simple(db, "ROLLBACK;");
         return BD_ERR_SQL;
     }
 
-    idx = 1;
-    sqlite3_bind_int(stmt_diag, idx++, id_vehiculo);
+    sqlite3_bind_int(consulta_diag, columna++, id_vehiculo);
     if (usar_fecha) {
-        sqlite3_bind_text(stmt_diag, idx++, fecha, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(consulta_diag, columna++, fecha, -1, SQLITE_TRANSIENT);
     }
-    sqlite3_bind_int(stmt_diag, idx++, id_falla_principal);
-    sqlite3_bind_double(stmt_diag, idx++, (double)prob_principal);
-    sqlite3_bind_int(stmt_diag, idx++, gravedad_final);
-    sqlite3_bind_double(stmt_diag, idx++, (double)costo_min_est);
-    sqlite3_bind_double(stmt_diag, idx++, (double)costo_max_est);
-    sqlite3_bind_text(stmt_diag, idx++, recomendacion, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta_diag, columna++, id_falla_principal);
+    sqlite3_bind_double(consulta_diag, columna++, (double)prob_principal);
+    sqlite3_bind_int(consulta_diag, columna++, gravedad_final);
+    sqlite3_bind_double(consulta_diag, columna++, (double)costo_min_est);
+    sqlite3_bind_double(consulta_diag, columna++, (double)costo_max_est);
+    sqlite3_bind_text(consulta_diag, columna++, recomendacion, -1, SQLITE_TRANSIENT);
 
-    if (sqlite3_step(stmt_diag) != SQLITE_DONE) {
-        sqlite3_finalize(stmt_diag);
+    if (sqlite3_step(consulta_diag) != SQLITE_DONE) {
+        sqlite3_finalize(consulta_diag);
         ejecutar_sql_simple(db, "ROLLBACK;");
         return BD_ERR_SQL;
     }
-    sqlite3_finalize(stmt_diag);
+    sqlite3_finalize(consulta_diag);
 
-    id_diag = sqlite3_last_insert_rowid(db);
+    id_diagnostico = sqlite3_last_insert_rowid(db);
 
-    rc = sqlite3_prepare_v2(db, SQL_INSERT_SINT, -1, &stmt_sint, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_SINTOMA, -1, &consulta_sint, NULL);
+    if (resultado != SQLITE_OK) {
         ejecutar_sql_simple(db, "ROLLBACK;");
         return BD_ERR_SQL;
     }
 
-    for (i = 0; i < NUM_SINTOMAS; i++) {
-        if (sintomas[i] == 1) {
-            sqlite3_reset(stmt_sint);
-            sqlite3_clear_bindings(stmt_sint);
-            sqlite3_bind_int64(stmt_sint, 1, id_diag);
-            sqlite3_bind_int(stmt_sint, 2, i);
+    for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+        if (sintomas[indice] == 1) {
+            sqlite3_reset(consulta_sint);
+            sqlite3_clear_bindings(consulta_sint);
+            sqlite3_bind_int64(consulta_sint, 1, id_diagnostico);
+            sqlite3_bind_int(consulta_sint, 2, indice);
 
-            if (sqlite3_step(stmt_sint) != SQLITE_DONE) {
-                sqlite3_finalize(stmt_sint);
+            if (sqlite3_step(consulta_sint) != SQLITE_DONE) {
+                sqlite3_finalize(consulta_sint);
                 ejecutar_sql_simple(db, "ROLLBACK;");
                 return BD_ERR_SQL;
             }
         }
     }
-    sqlite3_finalize(stmt_sint);
+    sqlite3_finalize(consulta_sint);
 
     if (ejecutar_sql_simple(db, "COMMIT;") != BD_OK) {
         ejecutar_sql_simple(db, "ROLLBACK;");
@@ -528,7 +498,7 @@ int bd_guardar_diagnostico(
     }
 
     if (id_diagnostico_out != NULL) {
-        *id_diagnostico_out = (int)id_diag;
+        *id_diagnostico_out = (int)id_diagnostico;
     }
     return BD_OK;
 }
@@ -543,43 +513,38 @@ int bd_obtener_falla(
     float *costo_max_usd,
     int *gravedad_base
 ) {
-    static const char *SQL_SELECT =
+    static const char *SQL_BUSCAR =
         "SELECT nombre, causas, soluciones, costo_min_usd, costo_max_usd, gravedad_base "
         "FROM fallas WHERE id_falla = ?;";
 
-    sqlite3_stmt *stmt = NULL;
-    int rc;
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
 
-    if (db == NULL || id_falla < 0 || id_falla >= NUM_FALLAS) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_SELECT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_int(stmt, 1, id_falla);
-    rc = sqlite3_step(stmt);
-    if (rc == SQLITE_ROW) {
-        copiar_texto_seguro(nombre, tam_nombre, sqlite3_column_text(stmt, 0));
-        copiar_texto_seguro(causas, tam_causas, sqlite3_column_text(stmt, 1));
-        copiar_texto_seguro(soluciones, tam_soluciones, sqlite3_column_text(stmt, 2));
+    sqlite3_bind_int(consulta, 1, id_falla);
+    resultado = sqlite3_step(consulta);
+    if (resultado == SQLITE_ROW) {
+        copiar_texto_seguro(nombre, tam_nombre, sqlite3_column_text(consulta, 0));
+        copiar_texto_seguro(causas, tam_causas, sqlite3_column_text(consulta, 1));
+        copiar_texto_seguro(soluciones, tam_soluciones, sqlite3_column_text(consulta, 2));
         if (costo_min_usd != NULL) {
-            *costo_min_usd = (float)sqlite3_column_double(stmt, 3);
+            *costo_min_usd = (float)sqlite3_column_double(consulta, 3);
         }
         if (costo_max_usd != NULL) {
-            *costo_max_usd = (float)sqlite3_column_double(stmt, 4);
+            *costo_max_usd = (float)sqlite3_column_double(consulta, 4);
         }
         if (gravedad_base != NULL) {
-            *gravedad_base = sqlite3_column_int(stmt, 5);
+            *gravedad_base = sqlite3_column_int(consulta, 5);
         }
-        sqlite3_finalize(stmt);
+        sqlite3_finalize(consulta);
         return BD_OK;
     }
 
-    sqlite3_finalize(stmt);
-    return (rc == SQLITE_DONE) ? BD_ERR_NO_ENC : BD_ERR_SQL;
+    sqlite3_finalize(consulta);
+    return (resultado == SQLITE_DONE) ? BD_ERR_NO_ENC : BD_ERR_SQL;
 }
 
 int bd_obtener_sintoma(
@@ -589,31 +554,26 @@ int bd_obtener_sintoma(
     char *categoria, int tam_categoria,
     char *descripcion, int tam_desc
 ) {
-    static const char *SQL_SELECT =
+    static const char *SQL_BUSCAR =
         "SELECT nombre, categoria, descripcion FROM sintomas WHERE id_sintoma = ?;";
 
-    sqlite3_stmt *stmt = NULL;
-    int rc;
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
 
-    if (db == NULL || id_sintoma < 0 || id_sintoma >= NUM_SINTOMAS) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_SELECT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_int(stmt, 1, id_sintoma);
-    rc = sqlite3_step(stmt);
-    if (rc == SQLITE_ROW) {
-        copiar_texto_seguro(nombre, tam_nombre, sqlite3_column_text(stmt, 0));
-        copiar_texto_seguro(categoria, tam_categoria, sqlite3_column_text(stmt, 1));
-        copiar_texto_seguro(descripcion, tam_desc, sqlite3_column_text(stmt, 2));
-        sqlite3_finalize(stmt);
+    sqlite3_bind_int(consulta, 1, id_sintoma);
+    resultado = sqlite3_step(consulta);
+    if (resultado == SQLITE_ROW) {
+        copiar_texto_seguro(nombre, tam_nombre, sqlite3_column_text(consulta, 0));
+        copiar_texto_seguro(categoria, tam_categoria, sqlite3_column_text(consulta, 1));
+        copiar_texto_seguro(descripcion, tam_desc, sqlite3_column_text(consulta, 2));
+        sqlite3_finalize(consulta);
         return BD_OK;
     }
 
-    sqlite3_finalize(stmt);
-    return (rc == SQLITE_DONE) ? BD_ERR_NO_ENC : BD_ERR_SQL;
+    sqlite3_finalize(consulta);
+    return (resultado == SQLITE_DONE) ? BD_ERR_NO_ENC : BD_ERR_SQL;
 }

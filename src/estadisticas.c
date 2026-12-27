@@ -7,44 +7,43 @@
 #include "validaciones.h"
 
 /* Calcula promedio y desviacion estandar poblacional sobre un arreglo float */
-static void calcular_media_desv(const float *vals, int n, float *media_out, float *desv_out) {
-    double suma = 0.0, suma_cuad = 0.0, media = 0.0, diff;
-    int i;
+static void calcular_media_desviacion(const float *valores, int cantidad, float *media_out, float *desviacion_out) {
+    double suma = 0.0, suma_cuadrados = 0.0, media = 0.0, diferencia;
+    int indice;
 
-    if (vals == NULL || n <= 0) {
+    if (valores == NULL || cantidad <= 0) {
         if (media_out != NULL) *media_out = 0.0f;
-        if (desv_out != NULL)  *desv_out = 0.0f;
+        if (desviacion_out != NULL) *desviacion_out = 0.0f;
         return;
     }
 
-    for (i = 0; i < n; i++) {
-        suma += (double)vals[i];
+    for (indice = 0; indice < cantidad; indice++) {
+        suma += (double)valores[indice];
     }
-    media = suma / (double)n;
+    media = suma / (double)cantidad;
 
-    for (i = 0; i < n; i++) {
-        diff = (double)vals[i] - media;
-        suma_cuad += diff * diff;
+    for (indice = 0; indice < cantidad; indice++) {
+        diferencia = (double)valores[indice] - media;
+        suma_cuadrados += diferencia * diferencia;
     }
 
     if (media_out != NULL) *media_out = (float)media;
-    if (desv_out != NULL)  *desv_out = (float)sqrt(suma_cuad / (double)n);
+    if (desviacion_out != NULL) *desviacion_out = (float)sqrt(suma_cuadrados / (double)cantidad);
 }
 
-static int consultar_entero_unico(sqlite3 *db, const char *sql, int *out) {
-    sqlite3_stmt *stmt = NULL;
-    int rc;
+static int consultar_entero_unico(sqlite3 *db, const char *sql, int *valor_out) {
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, sql, -1, &consulta, NULL);
 
-    rc = sqlite3_prepare_v2(db, sql, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
-    if (sqlite3_step(stmt) == SQLITE_ROW) {
-        *out = sqlite3_column_int(stmt, 0);
-        sqlite3_finalize(stmt);
+    if (sqlite3_step(consulta) == SQLITE_ROW) {
+        *valor_out = sqlite3_column_int(consulta, 0);
+        sqlite3_finalize(consulta);
         return BD_OK;
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
     return BD_ERR_SQL;
 }
 
@@ -63,99 +62,93 @@ int estadisticas_resumen_general(
     float *prom_consumo,
     float *desv_consumo
 ) {
-    static const char *SQL_COUNT_VEH = "SELECT COUNT(*) FROM vehiculos WHERE activo = 1;";
-    static const char *SQL_COUNT_DIAG = "SELECT COUNT(*) FROM diagnosticos;";
-    static const char *SQL_DIAG_VALS =
+    static const char *SQL_CONTAR_VEHICULOS = "SELECT COUNT(*) FROM vehiculos WHERE activo = 1;";
+    static const char *SQL_CONTAR_DIAGNOSTICOS = "SELECT COUNT(*) FROM diagnosticos;";
+    static const char *SQL_VALORES_DIAGNOSTICOS =
         "SELECT prob_principal, CAST(gravedad_final AS REAL), "
         "       (costo_min_est + costo_max_est) * 0.5 "
         "FROM diagnosticos;";
-    static const char *SQL_VEH_VALS =
+    static const char *SQL_VALORES_VEHICULOS =
         "SELECT kilometraje, consumo FROM vehiculos WHERE activo = 1;";
 
-    sqlite3_stmt *stmt = NULL;
-    int n_veh = 0, n_diag = 0, i = 0, rc;
-    float *probs = NULL, *gravs = NULL, *costos = NULL;
-    float *kms = NULL, *conss = NULL;
+    sqlite3_stmt *consulta = NULL;
+    int cantidad_vehiculos = 0, cantidad_diagnosticos = 0, indice = 0, resultado;
+    float *probabilidades = NULL, *gravedades = NULL, *costos = NULL;
+    float *kilometrajes = NULL, *consumos = NULL;
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
-
-    if (consultar_entero_unico(db, SQL_COUNT_VEH, &n_veh) != BD_OK ||
-        consultar_entero_unico(db, SQL_COUNT_DIAG, &n_diag) != BD_OK) {
+    if (consultar_entero_unico(db, SQL_CONTAR_VEHICULOS, &cantidad_vehiculos) != BD_OK ||
+        consultar_entero_unico(db, SQL_CONTAR_DIAGNOSTICOS, &cantidad_diagnosticos) != BD_OK) {
         return BD_ERR_SQL;
     }
 
-    if (total_vehiculos_activos != NULL) *total_vehiculos_activos = n_veh;
-    if (total_diagnosticos != NULL)      *total_diagnosticos = n_diag;
+    if (total_vehiculos_activos != NULL) *total_vehiculos_activos = cantidad_vehiculos;
+    if (total_diagnosticos != NULL) *total_diagnosticos = cantidad_diagnosticos;
 
-    /* Estadisticas de vehiculos activos */
-    if (n_veh > 0) {
-        kms = (float *)malloc((size_t)n_veh * sizeof(float));
-        conss = (float *)malloc((size_t)n_veh * sizeof(float));
-        if (kms == NULL || conss == NULL) {
-            free(kms);
-            free(conss);
+    if (cantidad_vehiculos > 0) {
+        kilometrajes = (float *)malloc((size_t)cantidad_vehiculos * sizeof(float));
+        consumos = (float *)malloc((size_t)cantidad_vehiculos * sizeof(float));
+        if (kilometrajes == NULL || consumos == NULL) {
+            free(kilometrajes);
+            free(consumos);
             return BD_ERR_MEMORIA;
         }
-        rc = sqlite3_prepare_v2(db, SQL_VEH_VALS, -1, &stmt, NULL);
-        if (rc != SQLITE_OK) {
-            free(kms);
-            free(conss);
+        resultado = sqlite3_prepare_v2(db, SQL_VALORES_VEHICULOS, -1, &consulta, NULL);
+        if (resultado != SQLITE_OK) {
+            free(kilometrajes);
+            free(consumos);
             return BD_ERR_SQL;
         }
-        i = 0;
-        while (i < n_veh && sqlite3_step(stmt) == SQLITE_ROW) {
-            kms[i] = (float)sqlite3_column_double(stmt, 0);
-            conss[i] = (float)sqlite3_column_double(stmt, 1);
-            i++;
+        indice = 0;
+        while (indice < cantidad_vehiculos && sqlite3_step(consulta) == SQLITE_ROW) {
+            kilometrajes[indice] = (float)sqlite3_column_double(consulta, 0);
+            consumos[indice] = (float)sqlite3_column_double(consulta, 1);
+            indice++;
         }
-        sqlite3_finalize(stmt);
-        calcular_media_desv(kms, i, prom_km, desv_km);
-        calcular_media_desv(conss, i, prom_consumo, desv_consumo);
-        free(kms);
-        free(conss);
+        sqlite3_finalize(consulta);
+        calcular_media_desviacion(kilometrajes, indice, prom_km, desv_km);
+        calcular_media_desviacion(consumos, indice, prom_consumo, desv_consumo);
+        free(kilometrajes);
+        free(consumos);
     } else {
-        calcular_media_desv(NULL, 0, prom_km, desv_km);
-        calcular_media_desv(NULL, 0, prom_consumo, desv_consumo);
+        calcular_media_desviacion(NULL, 0, prom_km, desv_km);
+        calcular_media_desviacion(NULL, 0, prom_consumo, desv_consumo);
     }
 
-    /* Estadisticas de diagnosticos */
-    if (n_diag > 0) {
-        probs = (float *)malloc((size_t)n_diag * sizeof(float));
-        gravs = (float *)malloc((size_t)n_diag * sizeof(float));
-        costos = (float *)malloc((size_t)n_diag * sizeof(float));
-        if (probs == NULL || gravs == NULL || costos == NULL) {
-            free(probs);
-            free(gravs);
+    if (cantidad_diagnosticos > 0) {
+        probabilidades = (float *)malloc((size_t)cantidad_diagnosticos * sizeof(float));
+        gravedades = (float *)malloc((size_t)cantidad_diagnosticos * sizeof(float));
+        costos = (float *)malloc((size_t)cantidad_diagnosticos * sizeof(float));
+        if (probabilidades == NULL || gravedades == NULL || costos == NULL) {
+            free(probabilidades);
+            free(gravedades);
             free(costos);
             return BD_ERR_MEMORIA;
         }
-        rc = sqlite3_prepare_v2(db, SQL_DIAG_VALS, -1, &stmt, NULL);
-        if (rc != SQLITE_OK) {
-            free(probs);
-            free(gravs);
+        resultado = sqlite3_prepare_v2(db, SQL_VALORES_DIAGNOSTICOS, -1, &consulta, NULL);
+        if (resultado != SQLITE_OK) {
+            free(probabilidades);
+            free(gravedades);
             free(costos);
             return BD_ERR_SQL;
         }
-        i = 0;
-        while (i < n_diag && sqlite3_step(stmt) == SQLITE_ROW) {
-            probs[i] = (float)sqlite3_column_double(stmt, 0);
-            gravs[i] = (float)sqlite3_column_double(stmt, 1);
-            costos[i] = (float)sqlite3_column_double(stmt, 2);
-            i++;
+        indice = 0;
+        while (indice < cantidad_diagnosticos && sqlite3_step(consulta) == SQLITE_ROW) {
+            probabilidades[indice] = (float)sqlite3_column_double(consulta, 0);
+            gravedades[indice] = (float)sqlite3_column_double(consulta, 1);
+            costos[indice] = (float)sqlite3_column_double(consulta, 2);
+            indice++;
         }
-        sqlite3_finalize(stmt);
-        calcular_media_desv(probs, i, prom_prob, desv_prob);
-        calcular_media_desv(gravs, i, prom_gravedad, desv_gravedad);
-        calcular_media_desv(costos, i, prom_costo_medio, desv_costo_medio);
-        free(probs);
-        free(gravs);
+        sqlite3_finalize(consulta);
+        calcular_media_desviacion(probabilidades, indice, prom_prob, desv_prob);
+        calcular_media_desviacion(gravedades, indice, prom_gravedad, desv_gravedad);
+        calcular_media_desviacion(costos, indice, prom_costo_medio, desv_costo_medio);
+        free(probabilidades);
+        free(gravedades);
         free(costos);
     } else {
-        calcular_media_desv(NULL, 0, prom_prob, desv_prob);
-        calcular_media_desv(NULL, 0, prom_gravedad, desv_gravedad);
-        calcular_media_desv(NULL, 0, prom_costo_medio, desv_costo_medio);
+        calcular_media_desviacion(NULL, 0, prom_prob, desv_prob);
+        calcular_media_desviacion(NULL, 0, prom_gravedad, desv_gravedad);
+        calcular_media_desviacion(NULL, 0, prom_costo_medio, desv_costo_medio);
     }
 
     return BD_OK;
@@ -167,42 +160,38 @@ int estadisticas_frecuencia_fallas(
     float porcentaje_fallas[NUM_FALLAS],
     int *total_diag_out
 ) {
-    static const char *SQL_FREQ =
+    static const char *SQL_FRECUENCIA =
         "SELECT id_falla_principal, COUNT(*) FROM diagnosticos GROUP BY id_falla_principal;";
-    sqlite3_stmt *stmt = NULL;
-    int i, id, c, total = 0, rc;
+    sqlite3_stmt *consulta = NULL;
+    int indice, id_falla, cantidad, total = 0, resultado;
 
-    if (db == NULL || conteo_fallas == NULL || porcentaje_fallas == NULL) {
-        return BD_ERR_PARAM;
+    for (indice = 0; indice < NUM_FALLAS; indice++) {
+        conteo_fallas[indice] = 0;
+        porcentaje_fallas[indice] = 0.0f;
     }
 
-    for (i = 0; i < NUM_FALLAS; i++) {
-        conteo_fallas[i] = 0;
-        porcentaje_fallas[i] = 0.0f;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_FREQ, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_FRECUENCIA, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        id = sqlite3_column_int(stmt, 0);
-        c = sqlite3_column_int(stmt, 1);
-        if (id >= 0 && id < NUM_FALLAS) {
-            conteo_fallas[id] = c;
-            total += c;
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        id_falla = sqlite3_column_int(consulta, 0);
+        cantidad = sqlite3_column_int(consulta, 1);
+        if (id_falla >= 0 && id_falla < NUM_FALLAS) {
+            conteo_fallas[id_falla] = cantidad;
+            total += cantidad;
         }
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    if (rc != SQLITE_DONE) {
+    if (resultado != SQLITE_DONE) {
         return BD_ERR_SQL;
     }
 
     if (total > 0) {
-        for (i = 0; i < NUM_FALLAS; i++) {
-            porcentaje_fallas[i] = ((float)conteo_fallas[i] * 100.0f) / (float)total;
+        for (indice = 0; indice < NUM_FALLAS; indice++) {
+            porcentaje_fallas[indice] = ((float)conteo_fallas[indice] * 100.0f) / (float)total;
         }
     }
     if (total_diag_out != NULL) {
@@ -217,42 +206,38 @@ int estadisticas_frecuencia_sintomas(
     float porcentaje_sintomas[NUM_SINTOMAS],
     int *total_reportes_out
 ) {
-    static const char *SQL_FREQ =
+    static const char *SQL_FRECUENCIA =
         "SELECT id_sintoma, COUNT(*) FROM diagnostico_sintomas GROUP BY id_sintoma;";
-    sqlite3_stmt *stmt = NULL;
-    int i, id, c, total = 0, rc;
+    sqlite3_stmt *consulta = NULL;
+    int indice, id_sintoma, cantidad, total = 0, resultado;
 
-    if (db == NULL || conteo_sintomas == NULL || porcentaje_sintomas == NULL) {
-        return BD_ERR_PARAM;
+    for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+        conteo_sintomas[indice] = 0;
+        porcentaje_sintomas[indice] = 0.0f;
     }
 
-    for (i = 0; i < NUM_SINTOMAS; i++) {
-        conteo_sintomas[i] = 0;
-        porcentaje_sintomas[i] = 0.0f;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_FREQ, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_FRECUENCIA, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        id = sqlite3_column_int(stmt, 0);
-        c = sqlite3_column_int(stmt, 1);
-        if (id >= 0 && id < NUM_SINTOMAS) {
-            conteo_sintomas[id] = c;
-            total += c;
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        id_sintoma = sqlite3_column_int(consulta, 0);
+        cantidad = sqlite3_column_int(consulta, 1);
+        if (id_sintoma >= 0 && id_sintoma < NUM_SINTOMAS) {
+            conteo_sintomas[id_sintoma] = cantidad;
+            total += cantidad;
         }
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    if (rc != SQLITE_DONE) {
+    if (resultado != SQLITE_DONE) {
         return BD_ERR_SQL;
     }
 
     if (total > 0) {
-        for (i = 0; i < NUM_SINTOMAS; i++) {
-            porcentaje_sintomas[i] = ((float)conteo_sintomas[i] * 100.0f) / (float)total;
+        for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+            porcentaje_sintomas[indice] = ((float)conteo_sintomas[indice] * 100.0f) / (float)total;
         }
     }
     if (total_reportes_out != NULL) {
@@ -267,42 +252,38 @@ int estadisticas_frecuencia_gravedad(
     float porcentaje_grav[4],
     int *total_diag_out
 ) {
-    static const char *SQL_FREQ =
+    static const char *SQL_FRECUENCIA =
         "SELECT gravedad_final, COUNT(*) FROM diagnosticos GROUP BY gravedad_final;";
-    sqlite3_stmt *stmt = NULL;
-    int i, g, c, total = 0, rc;
+    sqlite3_stmt *consulta = NULL;
+    int indice, gravedad, cantidad, total = 0, resultado;
 
-    if (db == NULL || conteo_grav == NULL || porcentaje_grav == NULL) {
-        return BD_ERR_PARAM;
+    for (indice = 0; indice < 4; indice++) {
+        conteo_grav[indice] = 0;
+        porcentaje_grav[indice] = 0.0f;
     }
 
-    for (i = 0; i < 4; i++) {
-        conteo_grav[i] = 0;
-        porcentaje_grav[i] = 0.0f;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_FREQ, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_FRECUENCIA, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        g = sqlite3_column_int(stmt, 0);
-        c = sqlite3_column_int(stmt, 1);
-        if (g >= GRAVEDAD_BAJA && g <= GRAVEDAD_CRITICA) {
-            conteo_grav[g - 1] = c;
-            total += c;
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        gravedad = sqlite3_column_int(consulta, 0);
+        cantidad = sqlite3_column_int(consulta, 1);
+        if (gravedad >= GRAVEDAD_BAJA && gravedad <= GRAVEDAD_CRITICA) {
+            conteo_grav[gravedad - 1] = cantidad;
+            total += cantidad;
         }
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    if (rc != SQLITE_DONE) {
+    if (resultado != SQLITE_DONE) {
         return BD_ERR_SQL;
     }
 
     if (total > 0) {
-        for (i = 0; i < 4; i++) {
-            porcentaje_grav[i] = ((float)conteo_grav[i] * 100.0f) / (float)total;
+        for (indice = 0; indice < 4; indice++) {
+            porcentaje_grav[indice] = ((float)conteo_grav[indice] * 100.0f) / (float)total;
         }
     }
     if (total_diag_out != NULL) {
@@ -312,127 +293,125 @@ int estadisticas_frecuencia_gravedad(
 }
 
 int estadisticas_mostrar_resumen(sqlite3 *db) {
-    int n_veh = 0, n_diag = 0, conteo_grav[4], total_g = 0, i, rc;
-    float p_prob = 0, d_prob = 0, p_grav = 0, d_grav = 0;
-    float p_costo = 0, d_costo = 0, p_km = 0, d_km = 0, p_cons = 0, d_cons = 0;
-    float porc_grav[4];
+    int total_vehiculos = 0, total_diagnosticos = 0;
+    int conteo_gravedad[4], total_gravedad = 0, indice, resultado;
+    float promedio_probabilidad = 0, desviacion_probabilidad = 0;
+    float promedio_gravedad = 0, desviacion_gravedad = 0;
+    float promedio_costo = 0, desviacion_costo = 0;
+    float promedio_kilometraje = 0, desviacion_kilometraje = 0;
+    float promedio_consumo = 0, desviacion_consumo = 0;
+    float porcentaje_gravedad[4];
 
-    rc = estadisticas_resumen_general(
-        db, &n_veh, &n_diag,
-        &p_prob, &d_prob,
-        &p_grav, &d_grav,
-        &p_costo, &d_costo,
-        &p_km, &d_km,
-        &p_cons, &d_cons
+    resultado = estadisticas_resumen_general(
+        db, &total_vehiculos, &total_diagnosticos,
+        &promedio_probabilidad, &desviacion_probabilidad,
+        &promedio_gravedad, &desviacion_gravedad,
+        &promedio_costo, &desviacion_costo,
+        &promedio_kilometraje, &desviacion_kilometraje,
+        &promedio_consumo, &desviacion_consumo
     );
-    if (rc != BD_OK) {
-        return rc;
+    if (resultado != BD_OK) {
+        return resultado;
     }
 
     printf("\n=== RESUMEN ESTADISTICO GENERAL ===\n");
-    printf("Vehiculos activos:          %d\n", n_veh);
-    printf("Diagnosticos registrados:   %d\n", n_diag);
-    printf("Kilometraje promedio:       %.1f km  (DE: %.1f)\n", p_km, d_km);
-    printf("Consumo promedio:           %.2f km/L (DE: %.2f)\n", p_cons, d_cons);
-    printf("Probabilidad promedio:      %.2f%%    (DE: %.2f%%)\n", p_prob * 100.0f, d_prob * 100.0f);
-    printf("Gravedad promedio (1..4):   %.2f     (DE: %.2f)\n", p_grav, d_grav);
-    printf("Costo medio estimado (USD): $%.2f  (DE: $%.2f)\n", p_costo, d_costo);
+    printf("Vehiculos activos:          %d\n", total_vehiculos);
+    printf("Diagnosticos registrados:   %d\n", total_diagnosticos);
+    printf("Kilometraje promedio:       %.1f km  (DE: %.1f)\n", promedio_kilometraje, desviacion_kilometraje);
+    printf("Consumo promedio:           %.2f km/L (DE: %.2f)\n", promedio_consumo, desviacion_consumo);
+    printf("Probabilidad promedio:      %.2f%%    (DE: %.2f%%)\n", promedio_probabilidad * 100.0f, desviacion_probabilidad * 100.0f);
+    printf("Gravedad promedio (1..4):   %.2f     (DE: %.2f)\n", promedio_gravedad, desviacion_gravedad);
+    printf("Costo medio estimado (USD): $%.2f  (DE: $%.2f)\n", promedio_costo, desviacion_costo);
 
-    if (estadisticas_frecuencia_gravedad(db, conteo_grav, porc_grav, &total_g) == BD_OK && total_g > 0) {
+    if (estadisticas_frecuencia_gravedad(db, conteo_gravedad, porcentaje_gravedad, &total_gravedad) == BD_OK && total_gravedad > 0) {
         printf("\nDistribucion por gravedad:\n");
-        for (i = 0; i < 4; i++) {
+        for (indice = 0; indice < 4; indice++) {
             printf("  %-10s : %3d (%5.1f%%)\n",
-                   sintomas_texto_gravedad(i + 1), conteo_grav[i], porc_grav[i]);
+                   sintomas_texto_gravedad(indice + 1), conteo_gravedad[indice], porcentaje_gravedad[indice]);
         }
     }
     return BD_OK;
 }
 
 int estadisticas_mostrar_fallas_frecuentes(sqlite3 *db) {
-    static const char *SQL_TOP =
+    static const char *SQL_FALLAS =
         "SELECT f.id_falla, f.nombre, COUNT(d.id_diagnostico) AS total "
         "FROM diagnosticos d "
         "INNER JOIN fallas f ON f.id_falla = d.id_falla_principal "
         "GROUP BY f.id_falla, f.nombre "
         "ORDER BY total DESC, f.id_falla ASC;";
-    sqlite3_stmt *stmt = NULL;
-    int total_diag = 0, rc, filas = 0, c;
+    sqlite3_stmt *consulta = NULL;
+    int total_diagnosticos = 0, resultado, filas = 0, cantidad;
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
-    if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnosticos;", &total_diag) != BD_OK) {
+    if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnosticos;", &total_diagnosticos) != BD_OK) {
         return BD_ERR_SQL;
     }
-    if (total_diag == 0) {
+    if (total_diagnosticos == 0) {
         printf("\n  No hay diagnosticos registrados para analizar fallas.\n");
         return 0;
     }
 
-    rc = sqlite3_prepare_v2(db, SQL_TOP, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_FALLAS, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
     printf("\n=== FALLAS MAS FRECUENTES ===\n");
     printf("%-3s | %-30s | %-10s | %s\n", "ID", "Falla", "Frecuencia", "Porcentaje");
     printf("-------------------------------------------------------------\n");
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        c = sqlite3_column_int(stmt, 2);
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        cantidad = sqlite3_column_int(consulta, 2);
         printf("%-3d | %-30s | %-10d | %6.2f%%\n",
-               sqlite3_column_int(stmt, 0),
-               (const char *)sqlite3_column_text(stmt, 1),
-               c,
-               ((double)c * 100.0) / (double)total_diag);
+               sqlite3_column_int(consulta, 0),
+               (const char *)sqlite3_column_text(consulta, 1),
+               cantidad,
+               ((double)cantidad * 100.0) / (double)total_diagnosticos);
         filas++;
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    return (rc == SQLITE_DONE) ? filas : BD_ERR_SQL;
+    return (resultado == SQLITE_DONE) ? filas : BD_ERR_SQL;
 }
 
 int estadisticas_mostrar_sintomas_mas_reportados(sqlite3 *db) {
-    static const char *SQL_TOP =
+    static const char *SQL_SINTOMAS =
         "SELECT s.id_sintoma, s.nombre, s.categoria, COUNT(ds.id_diagnostico) AS total "
         "FROM diagnostico_sintomas ds "
         "INNER JOIN sintomas s ON s.id_sintoma = ds.id_sintoma "
         "GROUP BY s.id_sintoma, s.nombre, s.categoria "
         "ORDER BY total DESC, s.id_sintoma ASC;";
-    sqlite3_stmt *stmt = NULL;
-    int total_rep = 0, rc, filas = 0, c;
+    sqlite3_stmt *consulta = NULL;
+    int total_reportes = 0, resultado, filas = 0, cantidad;
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
-    if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnostico_sintomas;", &total_rep) != BD_OK) {
+    if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnostico_sintomas;", &total_reportes) != BD_OK) {
         return BD_ERR_SQL;
     }
-    if (total_rep == 0) {
+    if (total_reportes == 0) {
         printf("\n  No hay sintomas reportados en diagnosticos.\n");
         return 0;
     }
 
-    rc = sqlite3_prepare_v2(db, SQL_TOP, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_SINTOMAS, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
     printf("\n=== SINTOMAS MAS REPORTADOS ===\n");
     printf("%-3s | %-32s | %-24s | %-6s | %s\n", "ID", "Sintoma", "Categoria", "Veces", "Porc.");
     printf("------------------------------------------------------------------------------------\n");
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        c = sqlite3_column_int(stmt, 3);
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        cantidad = sqlite3_column_int(consulta, 3);
         printf("%-3d | %-32s | %-24s | %-6d | %5.1f%%\n",
-               sqlite3_column_int(stmt, 0),
-               (const char *)sqlite3_column_text(stmt, 1),
-               (const char *)sqlite3_column_text(stmt, 2),
-               c,
-               ((double)c * 100.0) / (double)total_rep);
+               sqlite3_column_int(consulta, 0),
+               (const char *)sqlite3_column_text(consulta, 1),
+               (const char *)sqlite3_column_text(consulta, 2),
+               cantidad,
+               ((double)cantidad * 100.0) / (double)total_reportes);
         filas++;
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    return (rc == SQLITE_DONE) ? filas : BD_ERR_SQL;
+    return (resultado == SQLITE_DONE) ? filas : BD_ERR_SQL;
 }
 
 int estadisticas_mostrar_marcas_incidencias(sqlite3 *db) {
@@ -444,22 +423,19 @@ int estadisticas_mostrar_marcas_incidencias(sqlite3 *db) {
         "INNER JOIN vehiculos v ON v.id_vehiculo = d.id_vehiculo "
         "GROUP BY v.marca "
         "ORDER BY total DESC, v.marca ASC;";
-    sqlite3_stmt *stmt = NULL;
-    int total_diag = 0, rc, filas = 0, c;
+    sqlite3_stmt *consulta = NULL;
+    int total_diagnosticos = 0, resultado, filas = 0, cantidad;
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
-    if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnosticos;", &total_diag) != BD_OK) {
+    if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnosticos;", &total_diagnosticos) != BD_OK) {
         return BD_ERR_SQL;
     }
-    if (total_diag == 0) {
+    if (total_diagnosticos == 0) {
         printf("\n  No hay incidencias registradas por marca.\n");
         return 0;
     }
 
-    rc = sqlite3_prepare_v2(db, SQL_MARCAS, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_MARCAS, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
@@ -467,42 +443,38 @@ int estadisticas_mostrar_marcas_incidencias(sqlite3 *db) {
     printf("%-18s | %-10s | %-8s | %-10s | %s\n",
            "Marca", "Incid.", "Porc.", "Grav.Prom", "Costo Prom. USD");
     printf("------------------------------------------------------------------------\n");
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        c = sqlite3_column_int(stmt, 1);
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        cantidad = sqlite3_column_int(consulta, 1);
         printf("%-18s | %-10d | %6.2f%%  | %9.2f  | $%.2f\n",
-               (const char *)sqlite3_column_text(stmt, 0),
-               c,
-               ((double)c * 100.0) / (double)total_diag,
-               sqlite3_column_double(stmt, 2),
-               sqlite3_column_double(stmt, 3));
+               (const char *)sqlite3_column_text(consulta, 0),
+               cantidad,
+               ((double)cantidad * 100.0) / (double)total_diagnosticos,
+               sqlite3_column_double(consulta, 2),
+               sqlite3_column_double(consulta, 3));
         filas++;
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    return (rc == SQLITE_DONE) ? filas : BD_ERR_SQL;
+    return (resultado == SQLITE_DONE) ? filas : BD_ERR_SQL;
 }
 
 int estadisticas_mostrar_tendencias_mensuales(sqlite3 *db) {
-    static const char *SQL_TEND =
+    static const char *SQL_TENDENCIAS =
         "SELECT substr(fecha, 1, 7) AS mes, COUNT(*) AS total, "
         "       AVG((costo_min_est + costo_max_est) * 0.5) AS costo_prom, "
         "       AVG(CAST(gravedad_final AS REAL)) AS grav_prom "
         "FROM diagnosticos "
         "GROUP BY mes "
         "ORDER BY mes ASC;";
-    sqlite3_stmt *stmt = NULL;
-    int rc, filas = 0;
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_TENDENCIAS, -1, &consulta, NULL);
+    int filas = 0;
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_TEND, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
         if (filas == 0) {
             printf("\n=== TENDENCIAS HISTORICAS (POR MES) ===\n");
             printf("%-10s | %-12s | %-16s | %s\n",
@@ -510,15 +482,15 @@ int estadisticas_mostrar_tendencias_mensuales(sqlite3 *db) {
             printf("-------------------------------------------------------------\n");
         }
         printf("%-10s | %-12d | $%-15.2f | %.2f\n",
-               (const char *)sqlite3_column_text(stmt, 0),
-               sqlite3_column_int(stmt, 1),
-               sqlite3_column_double(stmt, 2),
-               sqlite3_column_double(stmt, 3));
+               (const char *)sqlite3_column_text(consulta, 0),
+               sqlite3_column_int(consulta, 1),
+               sqlite3_column_double(consulta, 2),
+               sqlite3_column_double(consulta, 3));
         filas++;
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    if (rc != SQLITE_DONE) {
+    if (resultado != SQLITE_DONE) {
         return BD_ERR_SQL;
     }
     if (filas == 0) {
@@ -529,11 +501,6 @@ int estadisticas_mostrar_tendencias_mensuales(sqlite3 *db) {
 
 void estadisticas_menu_gestion(sqlite3 *db) {
     int opcion;
-
-    if (db == NULL) {
-        printf("  [Error] Base de datos no inicializada.\n");
-        return;
-    }
 
     do {
         printf("\n========================================\n");
@@ -547,13 +514,10 @@ void estadisticas_menu_gestion(sqlite3 *db) {
         printf("0. Volver\n");
         opcion = leer_entero_rango("Seleccione una opcion: ", 0, 5);
 
-        switch (opcion) {
-            case 1: estadisticas_mostrar_resumen(db); break;
-            case 2: estadisticas_mostrar_fallas_frecuentes(db); break;
-            case 3: estadisticas_mostrar_sintomas_mas_reportados(db); break;
-            case 4: estadisticas_mostrar_marcas_incidencias(db); break;
-            case 5: estadisticas_mostrar_tendencias_mensuales(db); break;
-            case 0: break;
-        }
+        if (opcion == 1) estadisticas_mostrar_resumen(db);
+        if (opcion == 2) estadisticas_mostrar_fallas_frecuentes(db);
+        if (opcion == 3) estadisticas_mostrar_sintomas_mas_reportados(db);
+        if (opcion == 4) estadisticas_mostrar_marcas_incidencias(db);
+        if (opcion == 5) estadisticas_mostrar_tendencias_mensuales(db);
     } while (opcion != 0);
 }

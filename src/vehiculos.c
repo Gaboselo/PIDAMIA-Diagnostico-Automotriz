@@ -6,105 +6,57 @@
 #include "config.h"
 #include "validaciones.h"
 
-static void copiar_texto_seguro(char *dest, int tam_dest, const unsigned char *src) {
-    size_t len;
-    if (dest == NULL || tam_dest <= 0) {
+static void copiar_texto_seguro(char *destino, int tam_destino, const unsigned char *origen) {
+    size_t longitud;
+    if (destino == NULL || tam_destino <= 0) {
         return;
     }
-    if (src == NULL) {
-        dest[0] = '\0';
+    if (origen == NULL) {
+        destino[0] = '\0';
         return;
     }
-    len = strlen((const char *)src);
-    if (len >= (size_t)tam_dest) {
-        len = (size_t)tam_dest - 1;
+    longitud = strlen((const char *)origen);
+    if (longitud >= (size_t)tam_destino) {
+        longitud = (size_t)tam_destino - 1;
     }
-    memcpy(dest, src, len);
-    dest[len] = '\0';
+    memcpy(destino, origen, longitud);
+    destino[longitud] = '\0';
 }
 
-static int cadena_vacia(const char *s) {
-    return (s == NULL || s[0] == '\0');
-}
-
-static int validar_datos_vehiculo(
-    const char *marca,
-    const char *modelo,
-    int anio,
-    float kilometraje,
-    int tipo_combustible,
-    int tipo_transmision,
-    int estado_general,
-    float consumo,
-    int mantenimiento_al_dia
-) {
-    if (cadena_vacia(marca) || cadena_vacia(modelo)) {
-        return 0;
-    }
-    if (anio < ANIO_MIN || anio > ANIO_MAX) {
-        return 0;
-    }
-    if (kilometraje < 0.0f) {
-        return 0;
-    }
-    if (tipo_combustible < COMB_GASOLINA || tipo_combustible > COMB_ELECTRICO) {
-        return 0;
-    }
-    if (tipo_transmision != TRANS_MANUAL && tipo_transmision != TRANS_AUTOMATICA) {
-        return 0;
-    }
-    if (estado_general < EST_EXCELENTE || estado_general > EST_DEFICIENTE) {
-        return 0;
-    }
-    if (consumo <= 0.0f) {
-        return 0;
-    }
-    if (mantenimiento_al_dia != 0 && mantenimiento_al_dia != 1) {
-        return 0;
-    }
-    return 1;
-}
-
-static char *duplicar_cadena(const char *src) {
-    size_t len;
+static char *duplicar_cadena(const char *origen) {
+    size_t longitud;
     char *copia;
-    if (src == NULL) {
-        src = "";
+    if (origen == NULL) {
+        origen = "";
     }
-    len = strlen(src);
-    copia = (char *)malloc(len + 1);
+    longitud = strlen(origen);
+    copia = (char *)malloc(longitud + 1);
     if (copia != NULL) {
-        memcpy(copia, src, len + 1);
+        memcpy(copia, origen, longitud + 1);
     }
     return copia;
 }
 
 const char *vehiculo_texto_combustible(int codigo) {
-    switch (codigo) {
-        case COMB_GASOLINA:  return "Gasolina";
-        case COMB_DIESEL:    return "Diesel";
-        case COMB_HIBRIDO:   return "Hibrido";
-        case COMB_ELECTRICO: return "Electrico";
-        default:             return "Desconocido";
-    }
+    if (codigo == COMB_GASOLINA)  return "Gasolina";
+    if (codigo == COMB_DIESEL)    return "Diesel";
+    if (codigo == COMB_HIBRIDO)   return "Hibrido";
+    if (codigo == COMB_ELECTRICO) return "Electrico";
+    return "Desconocido";
 }
 
 const char *vehiculo_texto_transmision(int codigo) {
-    switch (codigo) {
-        case TRANS_MANUAL:     return "Manual";
-        case TRANS_AUTOMATICA: return "Automatica";
-        default:               return "Desconocida";
-    }
+    if (codigo == TRANS_MANUAL)     return "Manual";
+    if (codigo == TRANS_AUTOMATICA) return "Automatica";
+    return "Desconocida";
 }
 
 const char *vehiculo_texto_estado(int codigo) {
-    switch (codigo) {
-        case EST_EXCELENTE:  return "Excelente";
-        case EST_BUENO:      return "Bueno";
-        case EST_REGULAR:    return "Regular";
-        case EST_DEFICIENTE: return "Deficiente";
-        default:             return "Desconocido";
-    }
+    if (codigo == EST_EXCELENTE)  return "Excelente";
+    if (codigo == EST_BUENO)      return "Bueno";
+    if (codigo == EST_REGULAR)    return "Regular";
+    if (codigo == EST_DEFICIENTE) return "Deficiente";
+    return "Desconocido";
 }
 
 int vehiculo_registrar(
@@ -120,38 +72,31 @@ int vehiculo_registrar(
     int mantenimiento_al_dia,
     int *id_out
 ) {
-    static const char *SQL_INSERT =
+    static const char *SQL_INSERTAR =
         "INSERT INTO vehiculos "
         "(marca, modelo, anio, kilometraje, tipo_combustible, tipo_transmision, "
         " estado_general, consumo, mantenimiento_al_dia, activo) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1);";
 
-    sqlite3_stmt *stmt = NULL;
-    int rc;
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
 
-    if (db == NULL || !validar_datos_vehiculo(
-            marca, modelo, anio, kilometraje, tipo_combustible,
-            tipo_transmision, estado_general, consumo, mantenimiento_al_dia)) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_INSERT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_text(stmt, 1, marca, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 2, modelo, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 3, anio);
-    sqlite3_bind_double(stmt, 4, (double)kilometraje);
-    sqlite3_bind_int(stmt, 5, tipo_combustible);
-    sqlite3_bind_int(stmt, 6, tipo_transmision);
-    sqlite3_bind_int(stmt, 7, estado_general);
-    sqlite3_bind_double(stmt, 8, (double)consumo);
-    sqlite3_bind_int(stmt, 9, mantenimiento_al_dia);
+    sqlite3_bind_text(consulta, 1, marca, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(consulta, 2, modelo, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 3, anio);
+    sqlite3_bind_double(consulta, 4, (double)kilometraje);
+    sqlite3_bind_int(consulta, 5, tipo_combustible);
+    sqlite3_bind_int(consulta, 6, tipo_transmision);
+    sqlite3_bind_int(consulta, 7, estado_general);
+    sqlite3_bind_double(consulta, 8, (double)consumo);
+    sqlite3_bind_int(consulta, 9, mantenimiento_al_dia);
 
-    if (sqlite3_step(stmt) != SQLITE_DONE) {
-        sqlite3_finalize(stmt);
+    if (sqlite3_step(consulta) != SQLITE_DONE) {
+        sqlite3_finalize(consulta);
         return BD_ERR_SQL;
     }
 
@@ -159,7 +104,7 @@ int vehiculo_registrar(
         *id_out = (int)sqlite3_last_insert_rowid(db);
     }
 
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
     return BD_OK;
 }
 
@@ -177,42 +122,37 @@ int vehiculo_obtener_por_id(
     int *mantenimiento_al_dia,
     int *activo
 ) {
-    static const char *SQL_SELECT =
+    static const char *SQL_BUSCAR =
         "SELECT marca, modelo, anio, kilometraje, tipo_combustible, tipo_transmision, "
         "       estado_general, consumo, mantenimiento_al_dia, activo "
         "FROM vehiculos WHERE id_vehiculo = ?;";
 
-    sqlite3_stmt *stmt = NULL;
-    int rc;
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
 
-    if (db == NULL || id_vehiculo <= 0) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_SELECT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_int(stmt, 1, id_vehiculo);
-    rc = sqlite3_step(stmt);
-    if (rc == SQLITE_ROW) {
-        copiar_texto_seguro(marca, tam_marca, sqlite3_column_text(stmt, 0));
-        copiar_texto_seguro(modelo, tam_modelo, sqlite3_column_text(stmt, 1));
-        if (anio != NULL)                 *anio = sqlite3_column_int(stmt, 2);
-        if (kilometraje != NULL)          *kilometraje = (float)sqlite3_column_double(stmt, 3);
-        if (tipo_combustible != NULL)     *tipo_combustible = sqlite3_column_int(stmt, 4);
-        if (tipo_transmision != NULL)     *tipo_transmision = sqlite3_column_int(stmt, 5);
-        if (estado_general != NULL)       *estado_general = sqlite3_column_int(stmt, 6);
-        if (consumo != NULL)              *consumo = (float)sqlite3_column_double(stmt, 7);
-        if (mantenimiento_al_dia != NULL) *mantenimiento_al_dia = sqlite3_column_int(stmt, 8);
-        if (activo != NULL)               *activo = sqlite3_column_int(stmt, 9);
-        sqlite3_finalize(stmt);
+    sqlite3_bind_int(consulta, 1, id_vehiculo);
+    resultado = sqlite3_step(consulta);
+    if (resultado == SQLITE_ROW) {
+        copiar_texto_seguro(marca, tam_marca, sqlite3_column_text(consulta, 0));
+        copiar_texto_seguro(modelo, tam_modelo, sqlite3_column_text(consulta, 1));
+        if (anio != NULL)                 *anio = sqlite3_column_int(consulta, 2);
+        if (kilometraje != NULL)          *kilometraje = (float)sqlite3_column_double(consulta, 3);
+        if (tipo_combustible != NULL)     *tipo_combustible = sqlite3_column_int(consulta, 4);
+        if (tipo_transmision != NULL)     *tipo_transmision = sqlite3_column_int(consulta, 5);
+        if (estado_general != NULL)       *estado_general = sqlite3_column_int(consulta, 6);
+        if (consumo != NULL)              *consumo = (float)sqlite3_column_double(consulta, 7);
+        if (mantenimiento_al_dia != NULL) *mantenimiento_al_dia = sqlite3_column_int(consulta, 8);
+        if (activo != NULL)               *activo = sqlite3_column_int(consulta, 9);
+        sqlite3_finalize(consulta);
         return BD_OK;
     }
 
-    sqlite3_finalize(stmt);
-    return (rc == SQLITE_DONE) ? BD_ERR_NO_ENC : BD_ERR_SQL;
+    sqlite3_finalize(consulta);
+    return (resultado == SQLITE_DONE) ? BD_ERR_NO_ENC : BD_ERR_SQL;
 }
 
 int vehiculo_editar(
@@ -228,73 +168,63 @@ int vehiculo_editar(
     float consumo,
     int mantenimiento_al_dia
 ) {
-    static const char *SQL_UPDATE =
+    static const char *SQL_ACTUALIZAR =
         "UPDATE vehiculos "
         "SET marca = ?, modelo = ?, anio = ?, kilometraje = ?, tipo_combustible = ?, "
         "    tipo_transmision = ?, estado_general = ?, consumo = ?, mantenimiento_al_dia = ? "
         "WHERE id_vehiculo = ?;";
 
-    sqlite3_stmt *stmt = NULL;
-    int rc, cambios;
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
+    int cambios;
 
-    if (db == NULL || id_vehiculo <= 0 || !validar_datos_vehiculo(
-            marca, modelo, anio, kilometraje, tipo_combustible,
-            tipo_transmision, estado_general, consumo, mantenimiento_al_dia)) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_UPDATE, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_text(stmt, 1, marca, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 2, modelo, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 3, anio);
-    sqlite3_bind_double(stmt, 4, (double)kilometraje);
-    sqlite3_bind_int(stmt, 5, tipo_combustible);
-    sqlite3_bind_int(stmt, 6, tipo_transmision);
-    sqlite3_bind_int(stmt, 7, estado_general);
-    sqlite3_bind_double(stmt, 8, (double)consumo);
-    sqlite3_bind_int(stmt, 9, mantenimiento_al_dia);
-    sqlite3_bind_int(stmt, 10, id_vehiculo);
+    sqlite3_bind_text(consulta, 1, marca, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(consulta, 2, modelo, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 3, anio);
+    sqlite3_bind_double(consulta, 4, (double)kilometraje);
+    sqlite3_bind_int(consulta, 5, tipo_combustible);
+    sqlite3_bind_int(consulta, 6, tipo_transmision);
+    sqlite3_bind_int(consulta, 7, estado_general);
+    sqlite3_bind_double(consulta, 8, (double)consumo);
+    sqlite3_bind_int(consulta, 9, mantenimiento_al_dia);
+    sqlite3_bind_int(consulta, 10, id_vehiculo);
 
-    if (sqlite3_step(stmt) != SQLITE_DONE) {
-        sqlite3_finalize(stmt);
+    if (sqlite3_step(consulta) != SQLITE_DONE) {
+        sqlite3_finalize(consulta);
         return BD_ERR_SQL;
     }
 
     cambios = sqlite3_changes(db);
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
     return (cambios > 0) ? BD_OK : BD_ERR_NO_ENC;
 }
 
 static int vehiculo_cambiar_activo(sqlite3 *db, int id_vehiculo, int nuevo_estado) {
-    static const char *SQL_UPDATE =
+    static const char *SQL_ACTUALIZAR =
         "UPDATE vehiculos SET activo = ? WHERE id_vehiculo = ?;";
 
-    sqlite3_stmt *stmt = NULL;
-    int rc, cambios;
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
+    int cambios;
 
-    if (db == NULL || id_vehiculo <= 0 || (nuevo_estado != 0 && nuevo_estado != 1)) {
-        return BD_ERR_PARAM;
-    }
-
-    rc = sqlite3_prepare_v2(db, SQL_UPDATE, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_int(stmt, 1, nuevo_estado);
-    sqlite3_bind_int(stmt, 2, id_vehiculo);
+    sqlite3_bind_int(consulta, 1, nuevo_estado);
+    sqlite3_bind_int(consulta, 2, id_vehiculo);
 
-    if (sqlite3_step(stmt) != SQLITE_DONE) {
-        sqlite3_finalize(stmt);
+    if (sqlite3_step(consulta) != SQLITE_DONE) {
+        sqlite3_finalize(consulta);
         return BD_ERR_SQL;
     }
 
     cambios = sqlite3_changes(db);
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
     return (cambios > 0) ? BD_OK : BD_ERR_NO_ENC;
 }
 
@@ -332,60 +262,55 @@ int vehiculo_buscar(
         "  AND (? = 0 OR tipo_combustible = ?) "
         "ORDER BY id_vehiculo ASC;";
 
-    sqlite3_stmt *stmt = NULL;
+    sqlite3_stmt *consulta = NULL;
     char patron[MAX_STR + 3];
-    const char *texto_filtro;
-    int rc, encontrados = 0;
+    const char *texto_filtro = (filtro_marca_modelo != NULL) ? filtro_marca_modelo : "";
+    int resultado, encontrados = 0;
 
-    if (db == NULL) {
-        return BD_ERR_PARAM;
-    }
-
-    texto_filtro = (filtro_marca_modelo != NULL) ? filtro_marca_modelo : "";
     if (texto_filtro[0] != '\0') {
         snprintf(patron, sizeof(patron), "%%%s%%", texto_filtro);
     } else {
         patron[0] = '\0';
     }
 
-    rc = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
 
-    sqlite3_bind_int(stmt, 1, solo_activos ? 1 : 0);
-    sqlite3_bind_text(stmt, 2, texto_filtro, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 3, patron, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 4, patron, -1, SQLITE_TRANSIENT);
-    sqlite3_bind_int(stmt, 5, filtro_anio_min);
-    sqlite3_bind_int(stmt, 6, filtro_anio_min);
-    sqlite3_bind_int(stmt, 7, filtro_anio_max);
-    sqlite3_bind_int(stmt, 8, filtro_anio_max);
-    sqlite3_bind_int(stmt, 9, filtro_combustible);
-    sqlite3_bind_int(stmt, 10, filtro_combustible);
+    sqlite3_bind_int(consulta, 1, solo_activos ? 1 : 0);
+    sqlite3_bind_text(consulta, 2, texto_filtro, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(consulta, 3, patron, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(consulta, 4, patron, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 5, filtro_anio_min);
+    sqlite3_bind_int(consulta, 6, filtro_anio_min);
+    sqlite3_bind_int(consulta, 7, filtro_anio_max);
+    sqlite3_bind_int(consulta, 8, filtro_anio_max);
+    sqlite3_bind_int(consulta, 9, filtro_combustible);
+    sqlite3_bind_int(consulta, 10, filtro_combustible);
 
-    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
         if (encontrados == 0) {
             imprimir_encabezado_tabla();
         }
         printf("%-4d %-14s %-14s %-6d %-10.1f %-10s %-10s %-10s %-8.2f %-5s %-8s\n",
-               sqlite3_column_int(stmt, 0),
-               (const char *)sqlite3_column_text(stmt, 1),
-               (const char *)sqlite3_column_text(stmt, 2),
-               sqlite3_column_int(stmt, 3),
-               sqlite3_column_double(stmt, 4),
-               vehiculo_texto_combustible(sqlite3_column_int(stmt, 5)),
-               vehiculo_texto_transmision(sqlite3_column_int(stmt, 6)),
-               vehiculo_texto_estado(sqlite3_column_int(stmt, 7)),
-               sqlite3_column_double(stmt, 8),
-               sqlite3_column_int(stmt, 9) ? "Si" : "No",
-               sqlite3_column_int(stmt, 10) ? "Activo" : "Inactivo");
+               sqlite3_column_int(consulta, 0),
+               (const char *)sqlite3_column_text(consulta, 1),
+               (const char *)sqlite3_column_text(consulta, 2),
+               sqlite3_column_int(consulta, 3),
+               sqlite3_column_double(consulta, 4),
+               vehiculo_texto_combustible(sqlite3_column_int(consulta, 5)),
+               vehiculo_texto_transmision(sqlite3_column_int(consulta, 6)),
+               vehiculo_texto_estado(sqlite3_column_int(consulta, 7)),
+               sqlite3_column_double(consulta, 8),
+               sqlite3_column_int(consulta, 9) ? "Si" : "No",
+               sqlite3_column_int(consulta, 10) ? "Activo" : "Inactivo");
         encontrados++;
     }
 
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
-    if (rc != SQLITE_DONE) {
+    if (resultado != SQLITE_DONE) {
         return BD_ERR_SQL;
     }
 
@@ -415,16 +340,16 @@ void vehiculo_liberar_arreglos(
     int *mantenimientos,
     int cantidad
 ) {
-    int i;
+    int indice;
     if (marcas != NULL) {
-        for (i = 0; i < cantidad; i++) {
-            free(marcas[i]);
+        for (indice = 0; indice < cantidad; indice++) {
+            free(marcas[indice]);
         }
         free(marcas);
     }
     if (modelos != NULL) {
-        for (i = 0; i < cantidad; i++) {
-            free(modelos[i]);
+        for (indice = 0; indice < cantidad; indice++) {
+            free(modelos[indice]);
         }
         free(modelos);
     }
@@ -453,24 +378,17 @@ int vehiculo_cargar_arreglos(
     int **mantenimientos,
     int *cantidad_out
 ) {
-    static const char *SQL_COUNT =
+    static const char *SQL_CONTAR =
         "SELECT COUNT(*) FROM vehiculos WHERE (? = 0 OR activo = 1);";
-    static const char *SQL_SELECT =
+    static const char *SQL_SELECCIONAR =
         "SELECT id_vehiculo, marca, modelo, anio, kilometraje, tipo_combustible, "
         "       tipo_transmision, estado_general, consumo, mantenimiento_al_dia "
         "FROM vehiculos "
         "WHERE (? = 0 OR activo = 1) "
         "ORDER BY id_vehiculo ASC;";
 
-    sqlite3_stmt *stmt = NULL;
-    int rc, total = 0, i = 0;
-
-    if (db == NULL || ids == NULL || marcas == NULL || modelos == NULL ||
-        anios == NULL || kilometrajes == NULL || combustibles == NULL ||
-        transmisiones == NULL || estados == NULL || consumos == NULL ||
-        mantenimientos == NULL || cantidad_out == NULL) {
-        return BD_ERR_PARAM;
-    }
+    sqlite3_stmt *consulta = NULL;
+    int resultado, total = 0, indice = 0;
 
     *ids = NULL;
     *marcas = NULL;
@@ -484,18 +402,18 @@ int vehiculo_cargar_arreglos(
     *mantenimientos = NULL;
     *cantidad_out = 0;
 
-    rc = sqlite3_prepare_v2(db, SQL_COUNT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_CONTAR, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
-    sqlite3_bind_int(stmt, 1, solo_activos ? 1 : 0);
-    if (sqlite3_step(stmt) == SQLITE_ROW) {
-        total = sqlite3_column_int(stmt, 0);
+    sqlite3_bind_int(consulta, 1, solo_activos ? 1 : 0);
+    if (sqlite3_step(consulta) == SQLITE_ROW) {
+        total = sqlite3_column_int(consulta, 0);
     } else {
-        sqlite3_finalize(stmt);
+        sqlite3_finalize(consulta);
         return BD_ERR_SQL;
     }
-    sqlite3_finalize(stmt);
+    sqlite3_finalize(consulta);
 
     if (total <= 0) {
         return BD_OK;
@@ -523,8 +441,8 @@ int vehiculo_cargar_arreglos(
         return BD_ERR_MEMORIA;
     }
 
-    rc = sqlite3_prepare_v2(db, SQL_SELECT, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
+    resultado = sqlite3_prepare_v2(db, SQL_SELECCIONAR, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
         vehiculo_liberar_arreglos(*ids, *marcas, *modelos, *anios, *kilometrajes,
                                   *combustibles, *transmisiones, *estados,
                                   *consumos, *mantenimientos, total);
@@ -533,52 +451,31 @@ int vehiculo_cargar_arreglos(
         *estados = NULL; *consumos = NULL; *mantenimientos = NULL;
         return BD_ERR_SQL;
     }
-    sqlite3_bind_int(stmt, 1, solo_activos ? 1 : 0);
+    sqlite3_bind_int(consulta, 1, solo_activos ? 1 : 0);
 
-    while (i < total && (rc = sqlite3_step(stmt)) == SQLITE_ROW) {
-        (*ids)[i]            = sqlite3_column_int(stmt, 0);
-        (*marcas)[i]         = duplicar_cadena((const char *)sqlite3_column_text(stmt, 1));
-        (*modelos)[i]        = duplicar_cadena((const char *)sqlite3_column_text(stmt, 2));
-        (*anios)[i]          = sqlite3_column_int(stmt, 3);
-        (*kilometrajes)[i]   = (float)sqlite3_column_double(stmt, 4);
-        (*combustibles)[i]   = sqlite3_column_int(stmt, 5);
-        (*transmisiones)[i]  = sqlite3_column_int(stmt, 6);
-        (*estados)[i]        = sqlite3_column_int(stmt, 7);
-        (*consumos)[i]       = (float)sqlite3_column_double(stmt, 8);
-        (*mantenimientos)[i] = sqlite3_column_int(stmt, 9);
-
-        if ((*marcas)[i] == NULL || (*modelos)[i] == NULL) {
-            sqlite3_finalize(stmt);
-            vehiculo_liberar_arreglos(*ids, *marcas, *modelos, *anios, *kilometrajes,
-                                      *combustibles, *transmisiones, *estados,
-                                      *consumos, *mantenimientos, i + 1);
-            *ids = NULL; *marcas = NULL; *modelos = NULL; *anios = NULL;
-            *kilometrajes = NULL; *combustibles = NULL; *transmisiones = NULL;
-            *estados = NULL; *consumos = NULL; *mantenimientos = NULL;
-            return BD_ERR_MEMORIA;
-        }
-        i++;
+    while (indice < total && (resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        (*ids)[indice]            = sqlite3_column_int(consulta, 0);
+        (*marcas)[indice]         = duplicar_cadena((const char *)sqlite3_column_text(consulta, 1));
+        (*modelos)[indice]        = duplicar_cadena((const char *)sqlite3_column_text(consulta, 2));
+        (*anios)[indice]          = sqlite3_column_int(consulta, 3);
+        (*kilometrajes)[indice]   = (float)sqlite3_column_double(consulta, 4);
+        (*combustibles)[indice]   = sqlite3_column_int(consulta, 5);
+        (*transmisiones)[indice]  = sqlite3_column_int(consulta, 6);
+        (*estados)[indice]        = sqlite3_column_int(consulta, 7);
+        (*consumos)[indice]       = (float)sqlite3_column_double(consulta, 8);
+        (*mantenimientos)[indice] = sqlite3_column_int(consulta, 9);
+        indice++;
     }
 
-    sqlite3_finalize(stmt);
-
-    if (rc != SQLITE_DONE && i < total) {
-        vehiculo_liberar_arreglos(*ids, *marcas, *modelos, *anios, *kilometrajes,
-                                  *combustibles, *transmisiones, *estados,
-                                  *consumos, *mantenimientos, i);
-        *ids = NULL; *marcas = NULL; *modelos = NULL; *anios = NULL;
-        *kilometrajes = NULL; *combustibles = NULL; *transmisiones = NULL;
-        *estados = NULL; *consumos = NULL; *mantenimientos = NULL;
-        return BD_ERR_SQL;
-    }
-
-    *cantidad_out = i;
+    sqlite3_finalize(consulta);
+    *cantidad_out = indice;
     return BD_OK;
 }
 
 static void flujo_registrar(sqlite3 *db) {
     char marca[MAX_STR], modelo[MAX_STR];
-    int anio, combustible, transmision, estado, mantenimiento, id_nuevo = 0, rc;
+    int anio, combustible, transmision, estado, mantenimiento;
+    int id_nuevo = 0, resultado;
     float kilometraje, consumo;
 
     printf("\n--- Registrar Nuevo Vehiculo ---\n");
@@ -598,35 +495,35 @@ static void flujo_registrar(sqlite3 *db) {
     consumo = leer_flotante_rango("Consumo promedio (km/L): ", 0.5f, 150.0f);
     mantenimiento = leer_confirmacion("Mantenimiento al dia?");
 
-    rc = vehiculo_registrar(db, marca, modelo, anio, kilometraje,
-                            combustible, transmision, estado, consumo,
-                            mantenimiento, &id_nuevo);
-    if (rc == BD_OK) {
+    resultado = vehiculo_registrar(db, marca, modelo, anio, kilometraje,
+                                   combustible, transmision, estado, consumo,
+                                   mantenimiento, &id_nuevo);
+    if (resultado == BD_OK) {
         printf("\n  [OK] Vehiculo registrado con ID %d.\n", id_nuevo);
     } else {
-        printf("\n  [Error] No se pudo registrar el vehiculo (codigo %d).\n", rc);
+        printf("\n  [Error] No se pudo registrar el vehiculo (codigo %d).\n", resultado);
     }
 }
 
 static void flujo_editar(sqlite3 *db) {
     char marca[MAX_STR], modelo[MAX_STR];
-    int id, anio, combustible, transmision, estado, mantenimiento, activo, rc;
+    int id_vehiculo, anio, combustible, transmision, estado, mantenimiento, activo, resultado;
     float kilometraje, consumo;
 
     if (vehiculo_listar_activos(db) <= 0) {
         return;
     }
 
-    id = leer_entero_rango("\nID del vehiculo a editar: ", 1, 1000000);
-    rc = vehiculo_obtener_por_id(db, id, marca, MAX_STR, modelo, MAX_STR,
-                                 &anio, &kilometraje, &combustible, &transmision,
-                                 &estado, &consumo, &mantenimiento, &activo);
-    if (rc != BD_OK) {
+    id_vehiculo = leer_entero_rango("\nID del vehiculo a editar: ", 1, 1000000);
+    resultado = vehiculo_obtener_por_id(db, id_vehiculo, marca, MAX_STR, modelo, MAX_STR,
+                                        &anio, &kilometraje, &combustible, &transmision,
+                                        &estado, &consumo, &mantenimiento, &activo);
+    if (resultado != BD_OK) {
         printf("  [Error] Vehiculo no encontrado.\n");
         return;
     }
 
-    printf("\nEditando ID %d (%s %s, %d)\n", id, marca, modelo, anio);
+    printf("\nEditando ID %d (%s %s, %d)\n", id_vehiculo, marca, modelo, anio);
     leer_cadena_segura("Nueva marca: ", marca, MAX_STR);
     leer_cadena_segura("Nuevo modelo: ", modelo, MAX_STR);
     anio = leer_entero_rango("Nuevo anio: ", ANIO_MIN, ANIO_MAX);
@@ -643,12 +540,12 @@ static void flujo_editar(sqlite3 *db) {
     consumo = leer_flotante_rango("Consumo promedio (km/L): ", 0.5f, 150.0f);
     mantenimiento = leer_confirmacion("Mantenimiento al dia?");
 
-    rc = vehiculo_editar(db, id, marca, modelo, anio, kilometraje,
-                         combustible, transmision, estado, consumo, mantenimiento);
-    if (rc == BD_OK) {
+    resultado = vehiculo_editar(db, id_vehiculo, marca, modelo, anio, kilometraje,
+                                combustible, transmision, estado, consumo, mantenimiento);
+    if (resultado == BD_OK) {
         printf("\n  [OK] Vehiculo actualizado correctamente.\n");
     } else {
-        printf("\n  [Error] No se pudo actualizar el vehiculo (codigo %d).\n", rc);
+        printf("\n  [Error] No se pudo actualizar el vehiculo (codigo %d).\n", resultado);
     }
 }
 
@@ -674,17 +571,17 @@ static void flujo_buscar(sqlite3 *db) {
 }
 
 static void flujo_eliminar_logico(sqlite3 *db) {
-    int id, rc;
+    int id_vehiculo, resultado;
     if (vehiculo_listar_activos(db) <= 0) {
         return;
     }
-    id = leer_entero_rango("\nID del vehiculo a desactivar: ", 1, 1000000);
+    id_vehiculo = leer_entero_rango("\nID del vehiculo a desactivar: ", 1, 1000000);
     if (!leer_confirmacion("Confirma la eliminacion logica?")) {
         printf("  Operacion cancelada.\n");
         return;
     }
-    rc = vehiculo_eliminar_logico(db, id);
-    if (rc == BD_OK) {
+    resultado = vehiculo_eliminar_logico(db, id_vehiculo);
+    if (resultado == BD_OK) {
         printf("  [OK] Vehiculo desactivado (eliminacion logica).\n");
     } else {
         printf("  [Error] No se encontro el vehiculo o fallo la operacion.\n");
@@ -692,11 +589,11 @@ static void flujo_eliminar_logico(sqlite3 *db) {
 }
 
 static void flujo_reactivar(sqlite3 *db) {
-    int id, rc;
+    int id_vehiculo, resultado;
     vehiculo_buscar(db, NULL, 0, 0, 0, 0);
-    id = leer_entero_rango("\nID del vehiculo a reactivar: ", 1, 1000000);
-    rc = vehiculo_reactivar(db, id);
-    if (rc == BD_OK) {
+    id_vehiculo = leer_entero_rango("\nID del vehiculo a reactivar: ", 1, 1000000);
+    resultado = vehiculo_reactivar(db, id_vehiculo);
+    if (resultado == BD_OK) {
         printf("  [OK] Vehiculo reactivado.\n");
     } else {
         printf("  [Error] No se encontro el vehiculo o fallo la operacion.\n");
@@ -705,11 +602,6 @@ static void flujo_reactivar(sqlite3 *db) {
 
 void vehiculo_menu_gestion(sqlite3 *db) {
     int opcion;
-
-    if (db == NULL) {
-        printf("  [Error] Base de datos no inicializada.\n");
-        return;
-    }
 
     do {
         printf("\n========================================\n");
@@ -724,14 +616,11 @@ void vehiculo_menu_gestion(sqlite3 *db) {
         printf("0. Volver\n");
         opcion = leer_entero_rango("Seleccione una opcion: ", 0, 6);
 
-        switch (opcion) {
-            case 1: flujo_registrar(db); break;
-            case 2: vehiculo_listar_activos(db); break;
-            case 3: flujo_buscar(db); break;
-            case 4: flujo_editar(db); break;
-            case 5: flujo_eliminar_logico(db); break;
-            case 6: flujo_reactivar(db); break;
-            case 0: break;
-        }
+        if (opcion == 1) flujo_registrar(db);
+        if (opcion == 2) vehiculo_listar_activos(db);
+        if (opcion == 3) flujo_buscar(db);
+        if (opcion == 4) flujo_editar(db);
+        if (opcion == 5) flujo_eliminar_logico(db);
+        if (opcion == 6) flujo_reactivar(db);
     } while (opcion != 0);
 }

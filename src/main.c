@@ -10,12 +10,7 @@
 #include "estadisticas.h"
 #include "reportes.h"
 
-/* =========================================================
- * Stub opcional SOLO para pruebas aisladas de la capa de datos
- * cuando src/diagnostico.c aun esta vacio en la rama local
- * (compilar con -DPIDAMIA_STUB_IA). En integracion normal no
- * se define y enlaza directamente con el motor real de IA.
- * ========================================================= */
+/* Stub opcional SOLO para pruebas aisladas con -DPIDAMIA_STUB_IA */
 #ifdef PIDAMIA_STUB_IA
 int ia_inicializar(const char *ruta_data) {
     (void)ruta_data;
@@ -34,19 +29,14 @@ int ia_diagnosticar(
     float *costo_max_est,
     char recomendacion[MAX_RECOMENDACION]
 ) {
-    int i;
+    int indice;
     (void)kilometraje;
     (void)mantenimiento_al_dia;
     (void)consumo;
 
-    if (!sintomas || !prob_fallas || !ranking_fallas ||
-        !gravedad_final || !costo_min_est || !costo_max_est || !recomendacion) {
-        return IA_ERR_PARAMETRO;
-    }
-
-    for (i = 0; i < NUM_FALLAS; i++) {
-        prob_fallas[i] = 1.0f / (float)NUM_FALLAS;
-        ranking_fallas[i] = i;
+    for (indice = 0; indice < NUM_FALLAS; indice++) {
+        prob_fallas[indice] = 1.0f / (float)NUM_FALLAS;
+        ranking_fallas[indice] = indice;
     }
     if (sintomas[SINT_RECALENTAMIENTO] || sintomas[SINT_HUMO_BLANCO]) {
         ranking_fallas[0] = FALLA_EMPAQUE_CULATA;
@@ -87,13 +77,13 @@ void ia_liberar(void) {}
 #endif
 
 static int contar_sintomas_activos(const int sintomas[NUM_SINTOMAS]) {
-    int i, c = 0;
-    for (i = 0; i < NUM_SINTOMAS; i++) {
-        if (sintomas[i] == 1) {
-            c++;
+    int indice, contador = 0;
+    for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+        if (sintomas[indice] == 1) {
+            contador++;
         }
     }
-    return c;
+    return contador;
 }
 
 static void mostrar_resultado_diagnostico(
@@ -112,8 +102,8 @@ static void mostrar_resultado_diagnostico(
     char nombre_falla[MAX_TEXTO_CORTO];
     char causas[256];
     char soluciones[256];
-    float cmin_cat = 0.0f, cmax_cat = 0.0f;
-    int grav_cat = 0, i, idx, limite;
+    float costo_min_catalogo = 0.0f, costo_max_catalogo = 0.0f;
+    int gravedad_catalogo = 0, indice, id_falla, limite;
 
     printf("\n============================================================\n");
     printf("          RESULTADO DEL DIAGNOSTICO AUTOMOTRIZ\n");
@@ -123,12 +113,12 @@ static void mostrar_resultado_diagnostico(
     }
     printf("Vehiculo:                %s %s (%d)\n", marca, modelo, anio);
 
-    idx = ranking_fallas[0];
-    if (bd_obtener_falla(db, idx, nombre_falla, sizeof(nombre_falla),
+    id_falla = ranking_fallas[0];
+    if (bd_obtener_falla(db, id_falla, nombre_falla, sizeof(nombre_falla),
                          causas, sizeof(causas), soluciones, sizeof(soluciones),
-                         &cmin_cat, &cmax_cat, &grav_cat) == BD_OK) {
-        printf("Falla principal:         [%d] %s\n", idx, nombre_falla);
-        printf("Probabilidad estimada:   %.2f%%\n", prob_fallas[idx] * 100.0f);
+                         &costo_min_catalogo, &costo_max_catalogo, &gravedad_catalogo) == BD_OK) {
+        printf("Falla principal:         [%d] %s\n", id_falla, nombre_falla);
+        printf("Probabilidad estimada:   %.2f%%\n", prob_fallas[id_falla] * 100.0f);
         printf("Gravedad final:          %s (%d/4)\n",
                sintomas_texto_gravedad(gravedad_final), gravedad_final);
         printf("Costo estimado (USD):    $%.2f - $%.2f USD\n", costo_min_est, costo_max_est);
@@ -136,7 +126,7 @@ static void mostrar_resultado_diagnostico(
         printf("Soluciones sugeridas:    %s\n", soluciones);
     } else {
         printf("Falla principal ID:      %d (Prob: %.2f%%)\n",
-               idx, prob_fallas[idx] * 100.0f);
+               id_falla, prob_fallas[id_falla] * 100.0f);
         printf("Gravedad final:          %s (%d/4)\n",
                sintomas_texto_gravedad(gravedad_final), gravedad_final);
         printf("Costo estimado (USD):    $%.2f - $%.2f USD\n", costo_min_est, costo_max_est);
@@ -145,13 +135,12 @@ static void mostrar_resultado_diagnostico(
 
     limite = (NUM_FALLAS < 3) ? NUM_FALLAS : 3;
     printf("\nTop %d fallas candidatas:\n", limite);
-    for (i = 0; i < limite; i++) {
-        idx = ranking_fallas[i];
-        if (idx >= 0 && idx < NUM_FALLAS &&
-            bd_obtener_falla(db, idx, nombre_falla, sizeof(nombre_falla),
+    for (indice = 0; indice < limite; indice++) {
+        id_falla = ranking_fallas[indice];
+        if (bd_obtener_falla(db, id_falla, nombre_falla, sizeof(nombre_falla),
                              NULL, 0, NULL, 0, NULL, NULL, NULL) == BD_OK) {
             printf("  %d) [%2d] %-30s -> %6.2f%%\n",
-                   i + 1, idx, nombre_falla, prob_fallas[idx] * 100.0f);
+                   indice + 1, id_falla, nombre_falla, prob_fallas[id_falla] * 100.0f);
         }
     }
     printf("============================================================\n");
@@ -160,17 +149,17 @@ static void mostrar_resultado_diagnostico(
 static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
     char marca[MAX_STR], modelo[MAX_STR];
     char texto_libre[MAX_DESC];
-    char nom_sint[MAX_TEXTO_CORTO], cat_sint[MAX_TEXTO_CORTO], desc_sint[MAX_DESC];
+    char nombre_sintoma[MAX_TEXTO_CORTO], categoria_sintoma[MAX_TEXTO_CORTO], desc_sintoma[MAX_DESC];
     char recomendacion[MAX_RECOMENDACION];
-    char ruta_rep[MAX_DESC];
+    char ruta_reporte[MAX_DESC];
     int sintomas[NUM_SINTOMAS];
     int ya_preguntado[NUM_SINTOMAS];
     int ranking_fallas[NUM_FALLAS];
     float prob_fallas[NUM_FALLAS];
-    int id_vehiculo, anio = 0, comb = 0, trans = 0, est = 0, mant = 0, activo = 0;
-    float km = 0.0f, consumo = 0.0f, costo_min = 0.0f, costo_max = 0.0f;
+    int id_vehiculo, anio = 0, combustible = 0, transmision = 0, estado = 0, mantenimiento = 0, activo = 0;
+    float kilometraje = 0.0f, consumo = 0.0f, costo_min = 0.0f, costo_max = 0.0f;
     int gravedad = GRAVEDAD_BAJA;
-    int modo_captura, detectados, activos, rc, i, sig, rondas, id_diag = 0, fmt;
+    int modo_captura, detectados, activos, resultado, indice, siguiente, ronda, id_diagnostico = 0, formato;
 
     if (!(*ia_disponible)) {
         if (ia_inicializar("data") == IA_OK) {
@@ -188,16 +177,17 @@ static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
     }
 
     id_vehiculo = leer_entero_rango("\nSeleccione el ID del vehiculo a diagnosticar: ", 1, 1000000);
-    rc = vehiculo_obtener_por_id(db, id_vehiculo,
-                                 marca, sizeof(marca), modelo, sizeof(modelo),
-                                 &anio, &km, &comb, &trans, &est, &consumo, &mant, &activo);
-    if (rc != BD_OK || activo == 0) {
+    resultado = vehiculo_obtener_por_id(db, id_vehiculo,
+                                        marca, sizeof(marca), modelo, sizeof(modelo),
+                                        &anio, &kilometraje, &combustible, &transmision,
+                                        &estado, &consumo, &mantenimiento, &activo);
+    if (resultado != BD_OK || activo == 0) {
         printf("  [Error] El vehiculo indicado no existe o esta inactivo.\n");
         return;
     }
 
     printf("\nVehiculo seleccionado: %s %s (%d) | %.1f km | %.2f km/L | Mant. al dia: %s\n",
-           marca, modelo, anio, km, consumo, mant ? "Si" : "No");
+           marca, modelo, anio, kilometraje, consumo, mantenimiento ? "Si" : "No");
 
     memset(sintomas, 0, sizeof(sintomas));
     memset(ya_preguntado, 0, sizeof(ya_preguntado));
@@ -212,13 +202,13 @@ static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
         detectados = ia_chatbot_detectar_sintomas(texto_libre, sintomas);
         if (detectados > 0) {
             printf("  [Chatbot] Se detectaron %d sintoma(s) automaticamente:\n", detectados);
-            for (i = 0; i < NUM_SINTOMAS; i++) {
-                if (sintomas[i] == 1) {
-                    ya_preguntado[i] = 1;
-                    if (bd_obtener_sintoma(db, i, nom_sint, sizeof(nom_sint),
-                                           cat_sint, sizeof(cat_sint),
-                                           desc_sint, sizeof(desc_sint)) == BD_OK) {
-                        printf("    - [%d] %s\n", i, nom_sint);
+            for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+                if (sintomas[indice] == 1) {
+                    ya_preguntado[indice] = 1;
+                    if (bd_obtener_sintoma(db, indice, nombre_sintoma, sizeof(nombre_sintoma),
+                                           categoria_sintoma, sizeof(categoria_sintoma),
+                                           desc_sintoma, sizeof(desc_sintoma)) == BD_OK) {
+                        printf("    - [%d] %s\n", indice, nombre_sintoma);
                     }
                 }
             }
@@ -229,17 +219,17 @@ static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
         if (contar_sintomas_activos(sintomas) == 0 ||
             leer_confirmacion("Desea seleccionar o ajustar sintomas manualmente?")) {
             sintomas_capturar_vector(db, sintomas);
-            for (i = 0; i < NUM_SINTOMAS; i++) {
-                if (sintomas[i] == 1) {
-                    ya_preguntado[i] = 1;
+            for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+                if (sintomas[indice] == 1) {
+                    ya_preguntado[indice] = 1;
                 }
             }
         }
     } else {
         sintomas_capturar_vector(db, sintomas);
-        for (i = 0; i < NUM_SINTOMAS; i++) {
-            if (sintomas[i] == 1) {
-                ya_preguntado[i] = 1;
+        for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+            if (sintomas[indice] == 1) {
+                ya_preguntado[indice] = 1;
             }
         }
     }
@@ -250,34 +240,34 @@ static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
         return;
     }
 
-    rc = ia_diagnosticar(
-        sintomas, km, mant, consumo,
+    resultado = ia_diagnosticar(
+        sintomas, kilometraje, mantenimiento, consumo,
         prob_fallas, ranking_fallas,
         &gravedad, &costo_min, &costo_max, recomendacion
     );
-    if (rc != IA_OK) {
-        printf("\n  [Error] El motor de IA retorno codigo de error %d.\n", rc);
+    if (resultado != IA_OK) {
+        printf("\n  [Error] El motor de IA retorno codigo de error %d.\n", resultado);
         return;
     }
 
     /* Ciclo opcional de preguntas de desempate del chatbot (max 3 preguntas) */
     if (modo_captura == 2) {
-        for (rondas = 0; rondas < 3; rondas++) {
-            sig = ia_chatbot_siguiente_sintoma(sintomas, ya_preguntado, prob_fallas);
-            if (sig < 0 || sig >= NUM_SINTOMAS) {
+        for (ronda = 0; ronda < 3; ronda++) {
+            siguiente = ia_chatbot_siguiente_sintoma(sintomas, ya_preguntado, prob_fallas);
+            if (siguiente < 0 || siguiente >= NUM_SINTOMAS) {
                 break;
             }
-            ya_preguntado[sig] = 1;
-            if (bd_obtener_sintoma(db, sig, nom_sint, sizeof(nom_sint),
-                                   cat_sint, sizeof(cat_sint),
-                                   desc_sint, sizeof(desc_sint)) == BD_OK) {
+            ya_preguntado[siguiente] = 1;
+            if (bd_obtener_sintoma(db, siguiente, nombre_sintoma, sizeof(nombre_sintoma),
+                                   categoria_sintoma, sizeof(categoria_sintoma),
+                                   desc_sintoma, sizeof(desc_sintoma)) == BD_OK) {
                 char pregunta[MAX_DESC];
                 snprintf(pregunta, sizeof(pregunta),
-                         "El vehiculo tambien presenta '%s'?", nom_sint);
+                         "El vehiculo tambien presenta '%s'?", nombre_sintoma);
                 if (leer_confirmacion(pregunta)) {
-                    sintomas[sig] = 1;
+                    sintomas[siguiente] = 1;
                     ia_diagnosticar(
-                        sintomas, km, mant, consumo,
+                        sintomas, kilometraje, mantenimiento, consumo,
                         prob_fallas, ranking_fallas,
                         &gravedad, &costo_min, &costo_max, recomendacion
                     );
@@ -286,11 +276,10 @@ static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
         }
     }
 
-    /* Guardar resultado principal y sintomas en SQLite segun CONTRATO_IA.md */
-    rc = bd_guardar_diagnostico(
+    resultado = bd_guardar_diagnostico(
         db,
         id_vehiculo,
-        NULL, /* fecha local automatica */
+        NULL,
         sintomas,
         ranking_fallas[0],
         prob_fallas[ranking_fallas[0]],
@@ -298,30 +287,30 @@ static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
         costo_min,
         costo_max,
         recomendacion,
-        &id_diag
+        &id_diagnostico
     );
 
-    if (rc != BD_OK) {
-        printf("\n  [Advertencia] Se calculo el diagnostico pero fallo el guardado en SQLite (%d).\n", rc);
+    if (resultado != BD_OK) {
+        printf("\n  [Advertencia] Se calculo el diagnostico pero fallo el guardado en SQLite (%d).\n", resultado);
     }
 
     mostrar_resultado_diagnostico(
-        db, id_diag, marca, modelo, anio,
+        db, id_diagnostico, marca, modelo, anio,
         prob_fallas, ranking_fallas,
         gravedad, costo_min, costo_max, recomendacion
     );
 
-    if (id_diag > 0 && leer_confirmacion("Desea exportar el reporte tecnico ahora?")) {
-        fmt = leer_entero_rango("Formato (1 = TXT, 2 = CSV): ", 1, 2);
-        if (fmt == 1) {
-            snprintf(ruta_rep, sizeof(ruta_rep), "reporte_diagnostico_%d.txt", id_diag);
-            if (reporte_tecnico_txt(db, id_diag, ruta_rep) == BD_OK) {
-                printf("  [OK] Reporte guardado en '%s'\n", ruta_rep);
+    if (id_diagnostico > 0 && leer_confirmacion("Desea exportar el reporte tecnico ahora?")) {
+        formato = leer_entero_rango("Formato (1 = TXT, 2 = CSV): ", 1, 2);
+        if (formato == 1) {
+            snprintf(ruta_reporte, sizeof(ruta_reporte), "reporte_diagnostico_%d.txt", id_diagnostico);
+            if (reporte_tecnico_txt(db, id_diagnostico, ruta_reporte) == BD_OK) {
+                printf("  [OK] Reporte guardado en '%s'\n", ruta_reporte);
             }
         } else {
-            snprintf(ruta_rep, sizeof(ruta_rep), "reporte_diagnostico_%d.csv", id_diag);
-            if (reporte_tecnico_csv(db, id_diag, ruta_rep) == BD_OK) {
-                printf("  [OK] Reporte guardado en '%s'\n", ruta_rep);
+            snprintf(ruta_reporte, sizeof(ruta_reporte), "reporte_diagnostico_%d.csv", id_diagnostico);
+            if (reporte_tecnico_csv(db, id_diagnostico, ruta_reporte) == BD_OK) {
+                printf("  [OK] Reporte guardado en '%s'\n", ruta_reporte);
             }
         }
     }
@@ -363,26 +352,12 @@ int main(void) {
         printf("0. Salir\n");
         opcion = leer_entero_rango("Seleccione una opcion: ", 0, 5);
 
-        switch (opcion) {
-            case 1:
-                vehiculo_menu_gestion(db);
-                break;
-            case 2:
-                flujo_nuevo_diagnostico(db, &ia_disponible);
-                break;
-            case 3:
-                sintomas_menu_gestion(db);
-                break;
-            case 4:
-                estadisticas_menu_gestion(db);
-                break;
-            case 5:
-                reportes_menu_gestion(db);
-                break;
-            case 0:
-                printf("\nCerrando sistema PIDAMIA...\n");
-                break;
-        }
+        if (opcion == 1) vehiculo_menu_gestion(db);
+        if (opcion == 2) flujo_nuevo_diagnostico(db, &ia_disponible);
+        if (opcion == 3) sintomas_menu_gestion(db);
+        if (opcion == 4) estadisticas_menu_gestion(db);
+        if (opcion == 5) reportes_menu_gestion(db);
+        if (opcion == 0) printf("\nCerrando sistema PIDAMIA...\n");
     } while (opcion != 0);
 
     if (ia_disponible) {
