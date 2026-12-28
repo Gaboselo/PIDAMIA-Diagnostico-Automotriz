@@ -27,25 +27,44 @@ static void probar_recomendaciones(void)
     {
         float cmin = rec_costo_min_usd(i);
         float cmax = rec_costo_max_usd(i);
+        float mmin = rec_mano_obra_min_usd(i);
+        float mmax = rec_mano_obra_max_usd(i);
+        float hrs = rec_horas_estimadas(i);
         int gbase = rec_gravedad_base(i);
+        const char *tec = rec_texto_mecanico(i);
 
         assert(gbase >= GRAVEDAD_BAJA && gbase <= GRAVEDAD_CRITICA);
         assert(cmin > 0.0f && cmax >= cmin);
+        assert(mmin > 0.0f && mmax >= mmin);
+        assert(mmin <= cmin && mmax <= cmax);
+        assert(hrs > 0.0f);
+        assert(tec != NULL && tec[0] != '\0');
 
         printf(
-            "  [%2d] %-30s | Grav: %-7s | $%.0f - $%.0f USD\n",
+            "  [%2d] %-30s | Grav: %-7s | Total: $%.0f-$%.0f | MO: $%.0f-$%.0f (%.1fh)\n",
             i,
             rec_nombre_falla(i),
             rec_nombre_gravedad(gbase),
             cmin,
-            cmax);
+            cmax,
+            mmin,
+            mmax,
+            hrs);
     }
 
     /* Prueba de indices invalidos */
     assert(rec_gravedad_base(-1) == 0);
     assert(rec_gravedad_base(NUM_FALLAS) == 0);
     assert(rec_costo_min_usd(99) < 0.0f);
+    assert(rec_mano_obra_min_usd(-1) < 0.0f);
+    assert(rec_mano_obra_max_usd(NUM_FALLAS) < 0.0f);
+    assert(rec_horas_estimadas(99) < 0.0f);
     assert(rec_generar_mensaje(-1, GRAVEDAD_BAJA, 0.5f, msg) == -1);
+
+    /* Prueba de ajuste de costo por anio */
+    assert(rec_ajustar_costo_anio(100.0f, 2023) > 100.0f);
+    assert(rec_ajustar_costo_anio(100.0f, 2012) == 100.0f);
+    assert(rec_ajustar_costo_anio(100.0f, 2000) < 100.0f);
 
     /* Prueba de escalamiento de gravedad por alto kilometraje sin mantenimiento */
     {

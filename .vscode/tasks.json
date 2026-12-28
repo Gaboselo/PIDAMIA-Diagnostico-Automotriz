@@ -9,13 +9,19 @@
                 "-fdiagnostics-color=always",
                 "-g",
                 "-Wall",
+                "-Wextra",
                 "-Iinclude",
                 "${workspaceFolder}/src/*.c",
                 "-o",
-                "${workspaceFolder}/pidamia.exe""-lm"
+                "${workspaceFolder}/pidamia.exe",
+                "-lraylib",
+                "-lopengl32",
+                "-lgdi32",
+                "-lwinmm",
+                "-lm"
             ],
             "options": {
-                "cwd": "${fileDirname}"
+                "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [
                 "$gcc"

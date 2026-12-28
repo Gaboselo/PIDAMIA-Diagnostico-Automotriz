@@ -111,6 +111,65 @@ static const float COSTO_MAX_USD[NUM_FALLAS] = {
     220.0f  /* 14: Admision y sensores de aire */
 };
 
+/* Mano de obra estimada en USD (incluida dentro del rango total) */
+static const float MANO_OBRA_MIN_USD[NUM_FALLAS] = {
+
+    35.0f,  /* 0: Sistema de inyeccion */
+    30.0f,  /* 1: Combustible y presion */
+    20.0f,  /* 2: Encendido y bujias */
+    35.0f,  /* 3: Sistema de enfriamiento */
+    200.0f, /* 4: Empaque de culata */
+    25.0f,  /* 5: Lubricacion y sellos */
+    15.0f,  /* 6: Sensor o interruptor */
+    100.0f, /* 7: Transmision y embrague */
+    50.0f,  /* 8: Tren delantero y ejes */
+    15.0f,  /* 9: Neumaticos y alineacion */
+    20.0f,  /* 10: Balanceo y soportes */
+    40.0f,  /* 11: Sistema de frenos */
+    45.0f,  /* 12: Direccion asistida */
+    20.0f,  /* 13: Bateria y alternador */
+    25.0f   /* 14: Admision y sensores de aire */
+};
+
+static const float MANO_OBRA_MAX_USD[NUM_FALLAS] = {
+
+    110.0f, /* 0: Sistema de inyeccion */
+    95.0f,  /* 1: Combustible y presion */
+    70.0f,  /* 2: Encendido y bujias */
+    140.0f, /* 3: Sistema de enfriamiento */
+    500.0f, /* 4: Empaque de culata */
+    130.0f, /* 5: Lubricacion y sellos */
+    60.0f,  /* 6: Sensor o interruptor */
+    420.0f, /* 7: Transmision y embrague */
+    180.0f, /* 8: Tren delantero y ejes */
+    55.0f,  /* 9: Neumaticos y alineacion */
+    85.0f,  /* 10: Balanceo y soportes */
+    150.0f, /* 11: Sistema de frenos */
+    170.0f, /* 12: Direccion asistida */
+    90.0f,  /* 13: Bateria y alternador */
+    95.0f   /* 14: Admision y sensores de aire */
+};
+
+/* Horas aproximadas de taller */
+static const float HORAS_ESTIMADAS[NUM_FALLAS] = {
+
+    2.0f,  /* 0: Sistema de inyeccion */
+    1.5f,  /* 1: Combustible y presion */
+    1.0f,  /* 2: Encendido y bujias */
+    2.5f,  /* 3: Sistema de enfriamiento */
+    10.0f, /* 4: Empaque de culata */
+    2.0f,  /* 5: Lubricacion y sellos */
+    1.0f,  /* 6: Sensor o interruptor */
+    6.0f,  /* 7: Transmision y embrague */
+    3.0f,  /* 8: Tren delantero y ejes */
+    1.0f,  /* 9: Neumaticos y alineacion */
+    1.5f,  /* 10: Balanceo y soportes */
+    2.0f,  /* 11: Sistema de frenos */
+    2.5f,  /* 12: Direccion asistida */
+    1.5f,  /* 13: Bateria y alternador */
+    1.5f   /* 14: Admision y sensores de aire */
+};
+
 static const char *RECOMENDACIONES_BASE[NUM_FALLAS] = {
 
     "Limpiar/calibrar inyectores, revisar regulador de presion y escanear mezcla.",
@@ -128,6 +187,25 @@ static const char *RECOMENDACIONES_BASE[NUM_FALLAS] = {
     "Revisar nivel de liquido hidraulico, correa y bomba de direccion asistida.",
     "Probar voltaje de bateria y carga del alternador; limpiar bornes sulfatados.",
     "Buscar fugas de vacio, limpiar cuerpo de aceleracion y revisar sensor MAF/MAP."};
+
+/* Guia tecnica para la vista de mecanico */
+static const char *RECOMENDACIONES_MECANICO[NUM_FALLAS] = {
+
+    "OBD-II fuel trim (STFT/LTFT). Prueba de estanqueidad y caudal en banco de inyectores; medir presion en riel.",
+    "Manometro en linea de combustible (verificar presion en arranque y carga). Revisar rele, filtro y consumo de bomba.",
+    "Verificar luz de electrodos, resistencia de cables y pulso de bobinas con osciloscopio o probador de chispa.",
+    "Prueba de presion al sistema de enfriamiento. Revisar apertura de termostato, electroventilador y bomba de agua.",
+    "Prueba de compresion seca/humeda, fuga de cilindros y test quimico de CO2 en refrigerante. Revisar planitud de culata.",
+    "Inspeccion con luz UV/tinte en estoperas de ciguenal, tapa de valvulas y carter. Medir presion de aceite en caliente.",
+    "Leer DTC congelados y datos en vivo. Comprobar continuidad de arnes, masas e interruptor de pedal de clutch.",
+    "Drenar muestra de valvulina para descartar limalla. Revisar juego axial, bombin/guaya y plato/disco de embrague.",
+    "Revisar holgura en rotulas, terminales, bujes y tricetas en elevador. Inspeccionar guardapolvos y rodamientos.",
+    "Medir profundidad de banda, presion en frio y parametros de camber, caster y convergencia en alineadora.",
+    "Balanceo dinamico de ruedas y revision de deformacion en rines. Verificar rotura/asentamiento de bases de motor.",
+    "Medir espesor de discos/pastillas y humedad del liquido. Descartar fuga en bomba/calipers; purgar circuito en cruz.",
+    "Medir presion de bomba hidraulica en tope de giro. Revisar tension de correa, mangueras y sellos de cremallera.",
+    "Test de carga CCA en bateria. Medir voltaje en reposo (12.6 V) y en marcha (13.8-14.4 V); revisar diodos y fuga parasita.",
+    "Prueba de humo para fugas de vacio. Limpiar mariposa/IAC y contrastar lectura MAF/MAP con parametros del fabricante."};
 
 static const char *ACCIONES_EMERGENCIA[NUM_FALLAS] = {
     "",
@@ -210,6 +288,55 @@ float rec_costo_max_usd(int falla_id)
     return COSTO_MAX_USD[falla_id];
 }
 
+float rec_mano_obra_min_usd(int falla_id)
+{
+    if (falla_id < 0 || falla_id >= NUM_FALLAS)
+    {
+        return -1.0f;
+    }
+    return MANO_OBRA_MIN_USD[falla_id];
+}
+
+float rec_mano_obra_max_usd(int falla_id)
+{
+    if (falla_id < 0 || falla_id >= NUM_FALLAS)
+    {
+        return -1.0f;
+    }
+    return MANO_OBRA_MAX_USD[falla_id];
+}
+
+float rec_horas_estimadas(int falla_id)
+{
+    if (falla_id < 0 || falla_id >= NUM_FALLAS)
+    {
+        return -1.0f;
+    }
+    return HORAS_ESTIMADAS[falla_id];
+}
+
+float rec_ajustar_costo_anio(float costo, int anio_vehiculo)
+{
+    if (costo < 0.0f || anio_vehiculo < 1950 || anio_vehiculo > 2030)
+    {
+        return costo;
+    }
+
+    if (anio_vehiculo >= 2020)
+    {
+        return costo * 1.15f;
+    }
+    else
+    {
+        if (anio_vehiculo <= 2005)
+        {
+            return costo * 0.90f;
+        }
+    }
+
+    return costo;
+}
+
 const char *rec_texto_base(int falla_id)
 {
     if (falla_id < 0 || falla_id >= NUM_FALLAS)
@@ -217,6 +344,15 @@ const char *rec_texto_base(int falla_id)
         return "No hay recomendacion disponible para esta falla.";
     }
     return RECOMENDACIONES_BASE[falla_id];
+}
+
+const char *rec_texto_mecanico(int falla_id)
+{
+    if (falla_id < 0 || falla_id >= NUM_FALLAS)
+    {
+        return "Sin guia tecnica disponible para esta falla.";
+    }
+    return RECOMENDACIONES_MECANICO[falla_id];
 }
 
 const char *rec_accion_emergencia(int falla_id)
