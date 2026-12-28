@@ -499,6 +499,51 @@ int estadisticas_mostrar_tendencias_mensuales(sqlite3 *db) {
     return filas;
 }
 
+int estadisticas_mostrar_componentes_afectados(sqlite3 *db) {
+    static const char *SQL_COMPONENTES =
+        "SELECT s.categoria, COUNT(*) AS reportes, "
+        "       AVG(CAST(d.gravedad_final AS REAL)) AS grav_prom, "
+        "       AVG((d.costo_min_est + d.costo_max_est) * 0.5) AS costo_prom "
+        "FROM diagnostico_sintomas ds "
+        "INNER JOIN sintomas s ON s.id_sintoma = ds.id_sintoma "
+        "INNER JOIN diagnosticos d ON d.id_diagnostico = ds.id_diagnostico "
+        "GROUP BY s.categoria "
+        "ORDER BY reportes DESC, s.categoria ASC;";
+    sqlite3_stmt *consulta = NULL;
+    int total_reportes = 0, resultado, filas = 0, cantidad;
+
+    if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnostico_sintomas;", &total_reportes) != BD_OK) {
+        return BD_ERR_SQL;
+    }
+    if (total_reportes == 0) {
+        printf("\n  No hay reportes de sintomas para analizar componentes afectados.\n");
+        return 0;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_COMPONENTES, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
+        return BD_ERR_SQL;
+    }
+
+    printf("\n=== COMPONENTES / SISTEMAS MAS AFECTADOS ===\n");
+    printf("%-28s | %-8s | %-7s | %-9s | %s\n",
+           "Sistema / Componente", "Reportes", "Porc.", "Grav.Prom", "Costo Prom. USD");
+    printf("------------------------------------------------------------------------------------\n");
+    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
+        cantidad = sqlite3_column_int(consulta, 1);
+        printf("%-28s | %-8d | %5.1f%%  | %9.2f | $%.2f\n",
+               (const char *)sqlite3_column_text(consulta, 0),
+               cantidad,
+               ((double)cantidad * 100.0) / (double)total_reportes,
+               sqlite3_column_double(consulta, 2),
+               sqlite3_column_double(consulta, 3));
+        filas++;
+    }
+    sqlite3_finalize(consulta);
+
+    return (resultado == SQLITE_DONE) ? filas : BD_ERR_SQL;
+}
+
 void estadisticas_menu_gestion(sqlite3 *db) {
     int opcion;
 
@@ -511,13 +556,15 @@ void estadisticas_menu_gestion(sqlite3 *db) {
         printf("3. Sintomas mas reportados\n");
         printf("4. Marcas con mas incidencias\n");
         printf("5. Tendencias historicas mensuales\n");
+        printf("6. Componentes / sistemas mas afectados\n");
         printf("0. Volver\n");
-        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 5);
+        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 6);
 
         if (opcion == 1) estadisticas_mostrar_resumen(db);
         if (opcion == 2) estadisticas_mostrar_fallas_frecuentes(db);
         if (opcion == 3) estadisticas_mostrar_sintomas_mas_reportados(db);
         if (opcion == 4) estadisticas_mostrar_marcas_incidencias(db);
         if (opcion == 5) estadisticas_mostrar_tendencias_mensuales(db);
+        if (opcion == 6) estadisticas_mostrar_componentes_afectados(db);
     } while (opcion != 0);
 }

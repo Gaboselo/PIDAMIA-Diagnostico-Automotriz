@@ -310,6 +310,24 @@ int reporte_estadistico_txt(sqlite3 *db, const char *ruta_salida) {
         sqlite3_finalize(consulta);
     }
 
+    fprintf(archivo, "\n--- COMPONENTES / SISTEMAS MAS AFECTADOS ---\n");
+    if (sqlite3_prepare_v2(
+            db,
+            "SELECT s.categoria, COUNT(*) AS reportes, AVG((d.costo_min_est + d.costo_max_est) * 0.5) "
+            "FROM diagnostico_sintomas ds "
+            "INNER JOIN sintomas s ON s.id_sintoma = ds.id_sintoma "
+            "INNER JOIN diagnosticos d ON d.id_diagnostico = ds.id_diagnostico "
+            "GROUP BY s.categoria ORDER BY reportes DESC, s.categoria ASC;",
+            -1, &consulta, NULL) == SQLITE_OK) {
+        while (sqlite3_step(consulta) == SQLITE_ROW) {
+            fprintf(archivo, "  %-28s : %d reportes | costo prom. $%.2f USD\n",
+                    (const char *)sqlite3_column_text(consulta, 0),
+                    sqlite3_column_int(consulta, 1),
+                    sqlite3_column_double(consulta, 2));
+        }
+        sqlite3_finalize(consulta);
+    }
+
     fprintf(archivo, "\n--- TENDENCIAS MENSUALES ---\n");
     if (sqlite3_prepare_v2(
             db,
@@ -412,6 +430,34 @@ int reporte_estadistico_csv(sqlite3 *db, const char *ruta_salida) {
             fprintf(archivo, ",%d,%.2f,%.2f,0.00\n",
                     cantidad,
                     (total_diagnosticos > 0) ? ((double)cantidad * 100.0 / (double)total_diagnosticos) : 0.0,
+                    sqlite3_column_double(consulta, 2));
+        }
+        sqlite3_finalize(consulta);
+    }
+
+    if (sqlite3_prepare_v2(
+            db,
+            "SELECT s.categoria, COUNT(*) AS reportes, AVG((d.costo_min_est + d.costo_max_est) * 0.5) "
+            "FROM diagnostico_sintomas ds "
+            "INNER JOIN sintomas s ON s.id_sintoma = ds.id_sintoma "
+            "INNER JOIN diagnosticos d ON d.id_diagnostico = ds.id_diagnostico "
+            "GROUP BY s.categoria ORDER BY reportes DESC, s.categoria ASC;",
+            -1, &consulta, NULL) == SQLITE_OK) {
+        int total_rep_cat = 0;
+        sqlite3_stmt *consulta_total = NULL;
+        if (sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM diagnostico_sintomas;", -1, &consulta_total, NULL) == SQLITE_OK) {
+            if (sqlite3_step(consulta_total) == SQLITE_ROW) {
+                total_rep_cat = sqlite3_column_int(consulta_total, 0);
+            }
+            sqlite3_finalize(consulta_total);
+        }
+        while (sqlite3_step(consulta) == SQLITE_ROW) {
+            int cantidad = sqlite3_column_int(consulta, 1);
+            fputs("componente_afectado,", archivo);
+            escribir_csv_texto(archivo, sqlite3_column_text(consulta, 0));
+            fprintf(archivo, ",%d,%.2f,%.2f,0.00\n",
+                    cantidad,
+                    (total_rep_cat > 0) ? ((double)cantidad * 100.0 / (double)total_rep_cat) : 0.0,
                     sqlite3_column_double(consulta, 2));
         }
         sqlite3_finalize(consulta);

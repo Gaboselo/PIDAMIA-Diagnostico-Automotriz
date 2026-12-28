@@ -51,6 +51,7 @@ int estadisticas_mostrar_fallas_frecuentes(sqlite3 *db);
 int estadisticas_mostrar_sintomas_mas_reportados(sqlite3 *db);
 int estadisticas_mostrar_marcas_incidencias(sqlite3 *db);
 int estadisticas_mostrar_tendencias_mensuales(sqlite3 *db);
+int estadisticas_mostrar_componentes_afectados(sqlite3 *db);
 
 /* Menu interactivo de consola (sin struct) */
 void estadisticas_menu_gestion(sqlite3 *db);
