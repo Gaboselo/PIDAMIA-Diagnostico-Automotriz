@@ -5,8 +5,8 @@
 #include "validaciones.h"
 
 void limpiar_buffer(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
+    int caracter;
+    while ((caracter = getchar()) != '\n' && caracter != EOF) {
         /* descartar caracteres residuales */
     }
 }
@@ -25,64 +25,66 @@ void limpiar_pantalla(void) {
 }
 
 int leer_entero_rango(const char *mensaje, int min, int max) {
-    char buffer[100];
+    char texto[100];
     char *fin;
     long valor;
 
     while (1) {
         printf("%s", mensaje);
-        if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
+        if (fgets(texto, sizeof(texto), stdin) == NULL) {
             continue;
         }
 
-        /* Eliminar salto de linea */
-        buffer[strcspn(buffer, "\n")] = '\0';
+        texto[strcspn(texto, "\n")] = '\0';
 
-        if (buffer[0] == '\0') {
+        if (texto[0] == '\0') {
             printf("  [Error] No puede dejar el campo vacio.\n");
             continue;
         }
 
-        valor = strtol(buffer, &fin, 10);
+        valor = strtol(texto, &fin, 10);
 
-        /* Verificar que toda la entrada sea numerica y este en rango */
         if (*fin != '\0') {
             printf("  [Error] Ingrese solo numeros enteros validos.\n");
-        } else if (valor < min || valor > max) {
-            printf("  [Error] El valor debe estar entre %d y %d.\n", min, max);
-        } else {
-            return (int)valor;
+            continue;
         }
+        if (valor < min || valor > max) {
+            printf("  [Error] El valor debe estar entre %d y %d.\n", min, max);
+            continue;
+        }
+        return (int)valor;
     }
 }
 
 float leer_flotante_rango(const char *mensaje, float min, float max) {
-    char buffer[100];
+    char texto[100];
     char *fin;
     float valor;
 
     while (1) {
         printf("%s", mensaje);
-        if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
+        if (fgets(texto, sizeof(texto), stdin) == NULL) {
             continue;
         }
 
-        buffer[strcspn(buffer, "\n")] = '\0';
+        texto[strcspn(texto, "\n")] = '\0';
 
-        if (buffer[0] == '\0') {
+        if (texto[0] == '\0') {
             printf("  [Error] No puede dejar el campo vacio.\n");
             continue;
         }
 
-        valor = strtof(buffer, &fin);
+        valor = strtof(texto, &fin);
 
         if (*fin != '\0') {
             printf("  [Error] Ingrese un numero decimal valido (use punto).\n");
-        } else if (valor < min || valor > max) {
-            printf("  [Error] El valor debe estar entre %.2f y %.2f.\n", min, max);
-        } else {
-            return valor;
+            continue;
         }
+        if (valor < min || valor > max) {
+            printf("  [Error] El valor debe estar entre %.2f y %.2f.\n", min, max);
+            continue;
+        }
+        return valor;
     }
 }
 
@@ -95,7 +97,6 @@ void leer_cadena_segura(const char *mensaje, char *destino, int tam_max) {
             continue;
         }
 
-        /* Si no hubo salto de linea, la entrada excedio el limite: limpiar buffer */
         if (strchr(destino, '\n') == NULL) {
             limpiar_buffer();
         } else {
@@ -116,27 +117,29 @@ void leer_cadena_segura(const char *mensaje, char *destino, int tam_max) {
 
         if (solo_espacios) {
             printf("  [Error] El campo no puede estar vacio.\n");
-        } else if (tiene_pipe) {
-            printf("  [Error] El caracter '|' no esta permitido.\n");
-        } else {
-            return;
+            continue;
         }
+        if (tiene_pipe) {
+            printf("  [Error] El caracter '|' no esta permitido.\n");
+            continue;
+        }
+        return;
     }
 }
 
 int leer_confirmacion(const char *mensaje) {
-    char buffer[20];
-    char c;
+    char texto[20];
+    char respuesta;
 
     while (1) {
         printf("%s (S/N): ", mensaje);
-        if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
+        if (fgets(texto, sizeof(texto), stdin) == NULL) {
             continue;
         }
 
-        c = (char)toupper((unsigned char)buffer[0]);
-        if ((c == 'S' || c == 'N') && (buffer[1] == '\n' || buffer[1] == '\0')) {
-            return (c == 'S') ? 1 : 0;
+        respuesta = (char)toupper((unsigned char)texto[0]);
+        if ((respuesta == 'S' || respuesta == 'N') && (texto[1] == '\n' || texto[1] == '\0')) {
+            return (respuesta == 'S') ? 1 : 0;
         }
 
         printf("  [Error] Responda unicamente con S o N.\n");
