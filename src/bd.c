@@ -638,3 +638,79 @@ int bd_obtener_sintoma(
     sqlite3_finalize(consulta);
     return (resultado == SQLITE_DONE) ? BD_ERR_NO_ENC : BD_ERR_SQL;
 }
+
+int bd_generar_nombre_respaldo(sqlite3 *db, char *destino, int tam_destino) {
+    static const char *SQL_NOMBRE =
+        "SELECT strftime('pidamia_backup_%Y%m%d_%H%M%S.db', 'now', 'localtime');";
+    sqlite3_stmt *consulta = NULL;
+    int resultado = sqlite3_prepare_v2(db, SQL_NOMBRE, -1, &consulta, NULL);
+
+    if (resultado != SQLITE_OK) {
+        return BD_ERR_SQL;
+    }
+
+    resultado = sqlite3_step(consulta);
+    if (resultado == SQLITE_ROW) {
+        copiar_texto_seguro(destino, tam_destino, sqlite3_column_text(consulta, 0));
+        sqlite3_finalize(consulta);
+        return BD_OK;
+    }
+
+    sqlite3_finalize(consulta);
+    return BD_ERR_SQL;
+}
+
+static int bd_copiar_con_backup(sqlite3 *db_origen, sqlite3 *db_destino) {
+    sqlite3_backup *respaldo = sqlite3_backup_init(db_destino, "main", db_origen, "main");
+    int resultado_paso;
+    int resultado_fin;
+
+    if (respaldo == NULL) {
+        return BD_ERR_SQL;
+    }
+
+    resultado_paso = sqlite3_backup_step(respaldo, -1);
+    resultado_fin = sqlite3_backup_finish(respaldo);
+
+    if (resultado_paso != SQLITE_DONE || resultado_fin != SQLITE_OK) {
+        return BD_ERR_SQL;
+    }
+
+    return BD_OK;
+}
+
+int bd_crear_respaldo(sqlite3 *db_origen, const char *ruta_respaldo) {
+    sqlite3 *db_destino = NULL;
+    int resultado = sqlite3_open(ruta_respaldo, &db_destino);
+
+    if (resultado != SQLITE_OK) {
+        if (db_destino != NULL) {
+            sqlite3_close(db_destino);
+        }
+        return BD_ERR_ABRIR;
+    }
+
+    resultado = bd_copiar_con_backup(db_origen, db_destino);
+    sqlite3_close(db_destino);
+    return resultado;
+}
+
+int bd_restaurar_respaldo(const char *ruta_respaldo, sqlite3 *db_destino) {
+    sqlite3 *db_origen = NULL;
+    int resultado = sqlite3_open_v2(ruta_respaldo, &db_origen, SQLITE_OPEN_READONLY, NULL);
+
+    if (resultado != SQLITE_OK) {
+        if (db_origen != NULL) {
+            sqlite3_close(db_origen);
+        }
+        return BD_ERR_ABRIR;
+    }
+
+    resultado = bd_copiar_con_backup(db_origen, db_destino);
+    sqlite3_close(db_origen);
+    if (resultado != BD_OK) {
+        return resultado;
+    }
+
+    return ejecutar_sql_simple(db_destino, "PRAGMA foreign_keys = ON;");
+}

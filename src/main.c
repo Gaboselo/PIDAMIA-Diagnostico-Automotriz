@@ -317,6 +317,54 @@ static void flujo_nuevo_diagnostico(sqlite3 *db, int *ia_disponible) {
     }
 }
 
+static void flujo_respaldo_bd(sqlite3 *db) {
+    char ruta[MAX_DESC];
+    int opcion, resultado;
+
+    do {
+        printf("\n========================================\n");
+        printf("  RESPALDO Y RESTAURACION DE SQLITE\n");
+        printf("========================================\n");
+        printf("1. Crear respaldo automatico (con fecha y hora)\n");
+        printf("2. Crear respaldo en ruta personalizada\n");
+        printf("3. Restaurar base de datos desde un respaldo\n");
+        printf("0. Volver\n");
+        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 3);
+
+        if (opcion == 1) {
+            resultado = bd_generar_nombre_respaldo(db, ruta, sizeof(ruta));
+            if (resultado == BD_OK) {
+                resultado = bd_crear_respaldo(db, ruta);
+            }
+            if (resultado == BD_OK) {
+                printf("  [OK] Respaldo creado en '%s'.\n", ruta);
+            } else {
+                printf("  [Error] No se pudo crear el respaldo (codigo %d).\n", resultado);
+            }
+        }
+        if (opcion == 2) {
+            leer_cadena_segura("Ruta del respaldo (ej. copia_pidamia.db): ", ruta, sizeof(ruta));
+            resultado = bd_crear_respaldo(db, ruta);
+            if (resultado == BD_OK) {
+                printf("  [OK] Respaldo creado en '%s'.\n", ruta);
+            } else {
+                printf("  [Error] No se pudo crear el respaldo (codigo %d).\n", resultado);
+            }
+        }
+        if (opcion == 3) {
+            leer_cadena_segura("Ruta del archivo de respaldo a restaurar: ", ruta, sizeof(ruta));
+            if (leer_confirmacion("Esto reemplazara los datos actuales en memoria/disco. Continuar?")) {
+                resultado = bd_restaurar_respaldo(ruta, db);
+                if (resultado == BD_OK) {
+                    printf("  [OK] Base de datos restaurada desde '%s'.\n", ruta);
+                } else {
+                    printf("  [Error] No se pudo restaurar el respaldo (codigo %d).\n", resultado);
+                }
+            }
+        }
+    } while (opcion != 0);
+}
+
 int main(void) {
     sqlite3 *db = NULL;
     int ia_disponible = 0;
@@ -351,14 +399,16 @@ int main(void) {
         printf("3. Sintomas, base de conocimiento e historial\n");
         printf("4. Estadisticas y tendencias\n");
         printf("5. Exportacion de reportes (.txt / .csv)\n");
+        printf("6. Respaldo y restauracion de base de datos\n");
         printf("0. Salir\n");
-        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 5);
+        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 6);
 
         if (opcion == 1) vehiculo_menu_gestion(db);
         if (opcion == 2) flujo_nuevo_diagnostico(db, &ia_disponible);
         if (opcion == 3) sintomas_menu_gestion(db);
         if (opcion == 4) estadisticas_menu_gestion(db);
         if (opcion == 5) reportes_menu_gestion(db);
+        if (opcion == 6) flujo_respaldo_bd(db);
         if (opcion == 0) printf("\nCerrando sistema PIDAMIA...\n");
     } while (opcion != 0);
 

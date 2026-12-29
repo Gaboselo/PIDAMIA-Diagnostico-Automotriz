@@ -58,4 +58,9 @@ int bd_obtener_sintoma(
     char *descripcion, int tam_desc
 );
 
+/* Respaldo y restauracion segura con la API nativa sqlite3_backup */
+int bd_generar_nombre_respaldo(sqlite3 *db, char *destino, int tam_destino);
+int bd_crear_respaldo(sqlite3 *db_origen, const char *ruta_respaldo);
+int bd_restaurar_respaldo(const char *ruta_respaldo, sqlite3 *db_destino);
+
 #endif
