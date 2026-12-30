@@ -253,27 +253,56 @@ static void dibujar_aviso(int x, int y, int w)
     ui_texto(x + 12, y + 8, msg_aviso, 17, UI_COL_BLANCO);
 }
 
+static void dibujar_panel_marca(int alto)
+{
+    int logo_tam = 430;
+    int centro_x = 340;
+    int logo_x = centro_x - logo_tam / 2;
+    int logo_y = (alto - (logo_tam + 98)) / 2;
+    const char *bienvenida = "Bienvenido a Thor Engine";
+    const char *sub = "Diagnostico Automotriz Inteligente";
+    int bw = ui_medir_texto(bienvenida, 36);
+    int sw = ui_medir_texto(sub, 19);
+
+    if (logo_y < 40)
+    {
+        logo_y = 40;
+    }
+
+    ui_dibujar_logo(logo_x, logo_y, logo_tam);
+
+    /* Sombra suave para dar contraste al texto blanco sobre el celeste */
+    ui_texto(centro_x - bw / 2 + 2, logo_y + logo_tam + 22, bienvenida, 36, 0x2F85A988);
+    ui_texto(centro_x - bw / 2, logo_y + logo_tam + 20, bienvenida, 36, UI_COL_BLANCO);
+
+    ui_texto(centro_x - sw / 2, logo_y + logo_tam + 66, sub, 19, 0xF0FAFEFF);
+}
+
 static void pantalla_login(int ancho, int alto)
 {
-    int card_w = 460;
-    int card_h = 500;
-    int cx = (ancho - card_w) / 2;
+    int card_w = 430;
+    int card_h = 528;
+    int cx = ancho - card_w - 64;
     int cy = (alto - card_h) / 2;
     int id_u = -1;
     int rol_u = 0;
     char nom_u[MAX_TEXTO_CORTO];
 
-    DrawRectangle(0, 0, ancho, 140, GetColor(UI_COL_HEADER));
-    ui_texto(cx, 30, "PIDAMIA", 38, UI_COL_BLANCO);
-    ui_texto(cx, 76, "Plataforma Inteligente de Diagnostico Automotriz", 18, 0x94A3B8FF);
+    DrawRectangle(0, 0, ancho, alto, GetColor(UI_COL_THOR));
 
-    ui_panel(cx, cy + 20, card_w, card_h, UI_COL_TARJETA, UI_COL_BORDE);
-    ui_texto(cx + 30, cy + 42, "Iniciar sesion", 26, UI_COL_TEXTO);
+    dibujar_panel_marca(alto);
 
-    ui_campo_texto(cx + 30, cy + 106, card_w - 60, 40, "Usuario", in_usuario, MAX_TEXTO_CORTO, 1, &campo_activo, 0, 0);
-    ui_campo_texto(cx + 30, cy + 182, card_w - 60, 40, "Contrasena", in_clave, MAX_TEXTO_CORTO, 2, &campo_activo, 1, 0);
+    /* Sombra sutil y tarjeta blanca de inicio de sesion */
+    DrawRectangle(cx + 6, cy + 8, card_w, card_h, GetColor(0x1E678626));
+    ui_panel(cx, cy, card_w, card_h, UI_COL_BLANCO, 0xBCE3F2FF);
 
-    if (ui_boton(cx + 30, cy + 240, card_w - 60, 42, "Entrar", UI_COL_PRIMARIO, UI_COL_PRIMARIO_H, UI_COL_BLANCO, 19))
+    ui_texto(cx + 32, cy + 28, "Iniciar sesion", 28, UI_COL_TEXTO);
+    ui_texto(cx + 32, cy + 62, "Ingresa con tu cuenta o usa un perfil demo", 15, UI_COL_SUBTEXTO);
+
+    ui_campo_texto(cx + 32, cy + 122, card_w - 64, 42, "Usuario", in_usuario, MAX_TEXTO_CORTO, 1, &campo_activo, 0, 0);
+    ui_campo_texto(cx + 32, cy + 198, card_w - 64, 42, "Contrasena", in_clave, MAX_TEXTO_CORTO, 2, &campo_activo, 1, 0);
+
+    if (ui_boton(cx + 32, cy + 260, card_w - 64, 44, "Entrar", UI_COL_THOR_OSCURO, UI_COL_THOR_OSCURO_H, UI_COL_BLANCO, 19))
     {
         if (datos_login(in_usuario, in_clave, &id_u, &rol_u, nom_u) == DATOS_OK)
         {
@@ -296,7 +325,7 @@ static void pantalla_login(int ancho, int alto)
         }
     }
 
-    if (ui_boton(cx + 30, cy + 292, card_w - 60, 36, "Crear cuenta nueva", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 17))
+    if (ui_boton(cx + 32, cy + 314, card_w - 64, 38, "Crear cuenta nueva", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 17))
     {
         in_reg_nombre[0] = '\0';
         in_reg_usuario[0] = '\0';
@@ -306,10 +335,10 @@ static void pantalla_login(int ancho, int alto)
         return;
     }
 
-    DrawRectangle(cx + 30, cy + 344, card_w - 60, 1, GetColor(UI_COL_BORDE));
-    ui_texto(cx + 30, cy + 356, "Acceso rapido (perfiles de prueba):", 16, UI_COL_SUBTEXTO);
+    DrawRectangle(cx + 32, cy + 370, card_w - 64, 1, GetColor(UI_COL_BORDE));
+    ui_texto(cx + 32, cy + 382, "Acceso rapido (perfiles de prueba):", 16, UI_COL_SUBTEXTO);
 
-    if (ui_boton(cx + 30, cy + 382, (card_w - 72) / 2, 42, "Cliente Demo", UI_COL_VERDE, UI_COL_VERDE_H, UI_COL_BLANCO, 18))
+    if (ui_boton(cx + 32, cy + 410, (card_w - 76) / 2, 42, "Cliente Demo", UI_COL_VERDE, UI_COL_VERDE_H, UI_COL_BLANCO, 17))
     {
         if (datos_login("cliente", "1234", &id_u, &rol_u, nom_u) == DATOS_OK)
         {
@@ -321,7 +350,7 @@ static void pantalla_login(int ancho, int alto)
         }
     }
 
-    if (ui_boton(cx + 42 + (card_w - 72) / 2, cy + 382, (card_w - 72) / 2, 42, "Mecanico Demo", UI_COL_SECUNDARIO, UI_COL_SECUNDARIO_H, UI_COL_BLANCO, 18))
+    if (ui_boton(cx + 44 + (card_w - 76) / 2, cy + 410, (card_w - 76) / 2, 42, "Mecanico Demo", UI_COL_SECUNDARIO, UI_COL_SECUNDARIO_H, UI_COL_BLANCO, 17))
     {
         if (datos_login("mecanico", "1234", &id_u, &rol_u, nom_u) == DATOS_OK)
         {
@@ -333,14 +362,14 @@ static void pantalla_login(int ancho, int alto)
         }
     }
 
-    dibujar_aviso(cx + 30, cy + 440, card_w - 60);
+    dibujar_aviso(cx + 32, cy + 468, card_w - 64);
 }
 
 static void pantalla_registro(int ancho, int alto)
 {
-    int card_w = 480;
-    int card_h = 520;
-    int cx = (ancho - card_w) / 2;
+    int card_w = 430;
+    int card_h = 548;
+    int cx = ancho - card_w - 64;
     int cy = (alto - card_h) / 2;
     int id_nuevo = -1;
     int res;
@@ -351,36 +380,39 @@ static void pantalla_registro(int ancho, int alto)
 
     if (in_reg_rol == ROL_CLIENTE)
     {
-        col_cli = UI_COL_PRIMARIO;
+        col_cli = UI_COL_THOR_OSCURO;
         txt_cli = UI_COL_BLANCO;
     }
     else
     {
-        col_mec = UI_COL_PRIMARIO;
+        col_mec = UI_COL_THOR_OSCURO;
         txt_mec = UI_COL_BLANCO;
     }
 
-    DrawRectangle(0, 0, ancho, 90, GetColor(UI_COL_HEADER));
-    ui_texto(30, 28, "PIDAMIA - Registro de usuario", 28, UI_COL_BLANCO);
+    DrawRectangle(0, 0, ancho, alto, GetColor(UI_COL_THOR));
 
-    ui_panel(cx, cy + 20, card_w, card_h, UI_COL_TARJETA, UI_COL_BORDE);
-    ui_texto(cx + 30, cy + 40, "Crear cuenta", 26, UI_COL_TEXTO);
+    dibujar_panel_marca(alto);
 
-    ui_campo_texto(cx + 30, cy + 102, card_w - 60, 38, "Nombre completo", in_reg_nombre, MAX_TEXTO_CORTO, 10, &campo_activo, 0, 0);
-    ui_campo_texto(cx + 30, cy + 174, card_w - 60, 38, "Usuario", in_reg_usuario, MAX_TEXTO_CORTO, 11, &campo_activo, 0, 0);
-    ui_campo_texto(cx + 30, cy + 246, card_w - 60, 38, "Contrasena", in_reg_clave, MAX_TEXTO_CORTO, 12, &campo_activo, 1, 0);
+    DrawRectangle(cx + 6, cy + 8, card_w, card_h, GetColor(0x1E678626));
+    ui_panel(cx, cy, card_w, card_h, UI_COL_BLANCO, 0xBCE3F2FF);
+    ui_texto(cx + 32, cy + 28, "Crear cuenta", 28, UI_COL_TEXTO);
+    ui_texto(cx + 32, cy + 62, "Registrate en Thor Engine", 15, UI_COL_SUBTEXTO);
 
-    ui_texto(cx + 30, cy + 298, "Tipo de perfil", 17, UI_COL_SUBTEXTO);
-    if (ui_boton(cx + 30, cy + 322, (card_w - 72) / 2, 38, "Cliente", col_cli, UI_COL_PRIMARIO_H, txt_cli, 17))
+    ui_campo_texto(cx + 32, cy + 114, card_w - 64, 40, "Nombre completo", in_reg_nombre, MAX_TEXTO_CORTO, 10, &campo_activo, 0, 0);
+    ui_campo_texto(cx + 32, cy + 188, card_w - 64, 40, "Usuario", in_reg_usuario, MAX_TEXTO_CORTO, 11, &campo_activo, 0, 0);
+    ui_campo_texto(cx + 32, cy + 262, card_w - 64, 40, "Contrasena", in_reg_clave, MAX_TEXTO_CORTO, 12, &campo_activo, 1, 0);
+
+    ui_texto(cx + 32, cy + 314, "Tipo de perfil", 17, UI_COL_SUBTEXTO);
+    if (ui_boton(cx + 32, cy + 340, (card_w - 76) / 2, 38, "Cliente", col_cli, UI_COL_THOR_OSCURO_H, txt_cli, 17))
     {
         in_reg_rol = ROL_CLIENTE;
     }
-    if (ui_boton(cx + 42 + (card_w - 72) / 2, cy + 322, (card_w - 72) / 2, 38, "Mecanico", col_mec, UI_COL_PRIMARIO_H, txt_mec, 17))
+    if (ui_boton(cx + 44 + (card_w - 76) / 2, cy + 340, (card_w - 76) / 2, 38, "Mecanico", col_mec, UI_COL_THOR_OSCURO_H, txt_mec, 17))
     {
         in_reg_rol = ROL_MECANICO;
     }
 
-    if (ui_boton(cx + 30, cy + 382, card_w - 60, 42, "Registrarme y entrar", UI_COL_VERDE, UI_COL_VERDE_H, UI_COL_BLANCO, 19))
+    if (ui_boton(cx + 32, cy + 400, card_w - 64, 44, "Registrarme y entrar", UI_COL_VERDE, UI_COL_VERDE_H, UI_COL_BLANCO, 18))
     {
         res = datos_registrar_usuario(in_reg_usuario, in_reg_clave, in_reg_nombre, in_reg_rol, &id_nuevo);
         if (res == DATOS_OK)
@@ -411,13 +443,13 @@ static void pantalla_registro(int ancho, int alto)
         }
     }
 
-    if (ui_boton(cx + 30, cy + 434, card_w - 60, 36, "Volver al inicio de sesion", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 17))
+    if (ui_boton(cx + 32, cy + 454, card_w - 64, 36, "Volver al inicio de sesion", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 17))
     {
         ir_a_pantalla(PANT_LOGIN);
         return;
     }
 
-    dibujar_aviso(cx + 30, cy + 482, card_w - 60);
+    dibujar_aviso(cx + 32, cy + 502, card_w - 64);
 }
 
 static void pantalla_cliente_carros(int ancho, int alto)
@@ -429,7 +461,7 @@ static void pantalla_cliente_carros(int ancho, int alto)
     int i;
     int y;
 
-    ui_encabezado(ancho, "PIDAMIA - Mis Vehiculos", "Registra tus carros y realiza diagnosticos inteligentes", sesion_nombre, "Perfil: Cliente");
+    ui_encabezado(ancho, "Thor Engine - Mis Vehiculos", "Registra tus carros y realiza diagnosticos inteligentes", sesion_nombre, "Perfil: Cliente");
 
     if (ui_boton(24, 92, 210, 40, "+ Agregar vehiculo", UI_COL_PRIMARIO, UI_COL_PRIMARIO_H, UI_COL_BLANCO, 18))
     {
@@ -614,7 +646,7 @@ static void pantalla_form_carro(int ancho, int alto)
 
     ui_encabezado(
         ancho,
-        "PIDAMIA - Registrar Vehiculo",
+        "Thor Engine - Registrar Vehiculo",
         "La placa debe ser unica para evitar duplicar el mismo vehiculo",
         sesion_nombre,
         sesion_rol == ROL_MECANICO ? "Perfil: Mecanico" : "Perfil: Cliente");
@@ -804,7 +836,7 @@ static void pantalla_sintomas(int ancho, int alto)
 
     ui_encabezado(
         ancho,
-        "PIDAMIA - Seleccion de Sintomas",
+        "Thor Engine - Seleccion de Sintomas",
         "Marca todos los sintomas que presente el vehiculo (sin limite)",
         sesion_nombre,
         sesion_rol == ROL_MECANICO ? "Perfil: Mecanico" : "Perfil: Cliente");
@@ -910,7 +942,7 @@ static void pantalla_resultado_cliente(int ancho, int alto)
 
     (void)alto;
 
-    ui_encabezado(ancho, "PIDAMIA - Resultado del Diagnostico", "Resumen de fallas, recomendaciones y estimado de costos", sesion_nombre, "Perfil: Cliente");
+    ui_encabezado(ancho, "Thor Engine - Resultado del Diagnostico", "Resumen de fallas, recomendaciones y estimado de costos", sesion_nombre, "Perfil: Cliente");
 
     if (datos_obtener_vehiculo(veh_sel_id, NULL, marca, modelo, &anio, placa, &km, &mant, &cons, &trans) != DATOS_OK)
     {
@@ -1011,7 +1043,7 @@ static void pantalla_mecanico_panel(int ancho, int alto)
     int i, y;
     unsigned int c0, c4, c3, c2;
 
-    ui_encabezado(ancho, "PIDAMIA - Panel de Taller (Mecanico)", "Todos los vehiculos registrados y su diagnostico tecnico", sesion_nombre, "Perfil: Mecanico");
+    ui_encabezado(ancho, "Thor Engine - Panel de Taller (Mecanico)", "Todos los vehiculos registrados y su diagnostico tecnico", sesion_nombre, "Perfil: Mecanico");
 
     /* Barra de controles */
     ui_campo_texto(24, 108, 250, 36, "Buscar por placa", filtro_placa, MAX_PLACA, 40, &campo_activo, 0, 0);
@@ -1261,7 +1293,7 @@ static void pantalla_mecanico_detalle(int ancho, int alto)
 
     (void)alto;
 
-    ui_encabezado(ancho, "PIDAMIA - Diagnostico Tecnico", "Vista especializada para mecanico", sesion_nombre, "Perfil: Mecanico");
+    ui_encabezado(ancho, "Thor Engine - Diagnostico Tecnico", "Vista especializada para mecanico", sesion_nombre, "Perfil: Mecanico");
 
     if (datos_obtener_vehiculo(veh_sel_id, &id_dueno, marca, modelo, &anio, placa, &km, &mant, &cons, &trans) != DATOS_OK)
     {

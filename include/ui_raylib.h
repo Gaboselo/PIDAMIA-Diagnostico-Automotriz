@@ -24,8 +24,15 @@
 #define UI_COL_ROJO 0xB91C1CFF
 #define UI_COL_ROJO_H 0x991B1BFF
 
+#define UI_COL_THOR 0x78CBE4FF
+#define UI_COL_THOR_OSCURO 0x1F81AEFF
+#define UI_COL_THOR_OSCURO_H 0x176990FF
+
 void ui_iniciar_fuente(void);
 void ui_liberar_fuente(void);
+void ui_iniciar_logo(void);
+void ui_liberar_logo(void);
+void ui_dibujar_logo(int x, int y, int tam);
 void ui_texto(int x, int y, const char *texto, int tam_fuente, unsigned int color);
 int ui_medir_texto(const char *texto, int tam_fuente);
 

@@ -6,6 +6,62 @@
 
 static Font fuente_ui;
 static int fuente_cargada = 0;
+static Texture2D logo_thor;
+static int logo_cargado = 0;
+
+void ui_iniciar_logo(void)
+{
+    if (logo_cargado)
+    {
+        return;
+    }
+
+    if (FileExists("assets/logo_thor.png"))
+    {
+        logo_thor = LoadTexture("assets/logo_thor.png");
+        if (IsTextureValid(logo_thor))
+        {
+            SetTextureFilter(logo_thor, TEXTURE_FILTER_BILINEAR);
+            logo_cargado = 1;
+        }
+    }
+}
+
+void ui_liberar_logo(void)
+{
+    if (logo_cargado)
+    {
+        UnloadTexture(logo_thor);
+        logo_cargado = 0;
+    }
+}
+
+void ui_dibujar_logo(int x, int y, int tam)
+{
+    Rectangle src;
+    Rectangle dst;
+    Vector2 origen;
+
+    if (!logo_cargado)
+    {
+        return;
+    }
+
+    src.x = 0.0f;
+    src.y = 0.0f;
+    src.width = (float)logo_thor.width;
+    src.height = (float)logo_thor.height;
+
+    dst.x = (float)x;
+    dst.y = (float)y;
+    dst.width = (float)tam;
+    dst.height = (float)tam;
+
+    origen.x = 0.0f;
+    origen.y = 0.0f;
+
+    DrawTexturePro(logo_thor, src, dst, origen, 0.0f, WHITE);
+}
 
 void ui_iniciar_fuente(void)
 {

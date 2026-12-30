@@ -23,8 +23,9 @@ int main(void)
     datos_inicializar();
     pantallas_inicializar();
 
-    InitWindow(VENTANA_ANCHO, VENTANA_ALTO, "PIDAMIA - Diagnostico Automotriz");
+    InitWindow(VENTANA_ANCHO, VENTANA_ALTO, "Thor Engine - Diagnostico Automotriz");
     ui_iniciar_fuente();
+    ui_iniciar_logo();
     SetTargetFPS(60);
 
     while (!WindowShouldClose())
@@ -35,6 +36,7 @@ int main(void)
         EndDrawing();
     }
 
+    ui_liberar_logo();
     ui_liberar_fuente();
     CloseWindow();
     datos_cerrar();
