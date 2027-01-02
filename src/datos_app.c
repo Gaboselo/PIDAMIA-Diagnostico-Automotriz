@@ -2,6 +2,7 @@
 #include "bd.h"
 #include "marcas_modelos.h"
 #include "vehiculos.h"
+#include "validaciones.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
@@ -143,6 +144,9 @@ int datos_inicializar(void) {
         return DATOS_ERR_PARAM;
     }
 
+    /* Importa el catalogo global de carros si el CSV esta presente junto al ejecutable */
+    marcas_modelos_importar_csv(db_app, RUTA_CATALOGO_CSV, NULL, NULL, NULL);
+
     id_cliente_demo_cache = buscar_id_usuario_por_login("cliente");
     id_mecanico_demo_cache = buscar_id_usuario_por_login("mecanico");
 
@@ -237,7 +241,7 @@ int datos_registrar_usuario(
     if (db_app == NULL || usuario == NULL || clave == NULL || nombre == NULL) {
         return DATOS_ERR_PARAM;
     }
-    if (usuario[0] == '\0' || clave[0] == '\0' || nombre[0] == '\0') {
+    if (!texto_valido(usuario, TIPO_TEXTO) || clave[0] == '\0' || !texto_valido(nombre, TIPO_LETRAS)) {
         return DATOS_ERR_PARAM;
     }
     if (rol != ROL_CLIENTE && rol != ROL_MECANICO) {
@@ -346,7 +350,7 @@ int datos_agregar_vehiculo(
     if (db_app == NULL || marca == NULL || modelo == NULL || placa == NULL) {
         return DATOS_ERR_PARAM;
     }
-    if (marca[0] == '\0' || modelo[0] == '\0' || id_dueno <= 0) {
+    if (!texto_valido(marca, TIPO_LETRAS) || !texto_valido(modelo, TIPO_ALFANUM) || id_dueno <= 0) {
         return DATOS_ERR_PARAM;
     }
     if (anio < 1950 || anio > 2030 || kilometraje < 0.0f || consumo <= 0.0f) {
@@ -360,7 +364,7 @@ int datos_agregar_vehiculo(
     }
 
     datos_normalizar_placa(placa, placa_normalizada);
-    if (placa_normalizada[0] == '\0') {
+    if (!texto_valido(placa_normalizada, TIPO_ALFANUM)) {
         return DATOS_ERR_PARAM;
     }
     if (vehiculo_existe_placa_activa(db_app, placa_normalizada)) {
@@ -563,6 +567,12 @@ int datos_guardar_diagnostico(
         return DATOS_ERR_NO_ENCONTRADO;
     }
     if (sintomas == NULL || prob_fallas == NULL || recomendacion == NULL) {
+        return DATOS_ERR_PARAM;
+    }
+    if (falla_principal < 0 || falla_principal >= NUM_FALLAS ||
+        prob_principal < 0.0f || prob_principal > 1.0f ||
+        gravedad < 1 || gravedad > 4 ||
+        costo_min < 0.0f || costo_max < costo_min) {
         return DATOS_ERR_PARAM;
     }
 

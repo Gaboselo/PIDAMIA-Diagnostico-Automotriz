@@ -322,6 +322,8 @@ int consola_datos_ejecutar(void) {
         return 1;
     }
 
+    marcas_modelos_importar_csv(db, RUTA_CATALOGO_CSV, NULL, NULL, NULL);
+
     if (ia_inicializar("data") == IA_OK) {
         ia_disponible = 1;
     } else {

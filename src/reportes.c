@@ -49,9 +49,13 @@ int reporte_tecnico_txt(sqlite3 *db, int id_diagnostico, const char *ruta_salida
 
     sqlite3_stmt *consulta = NULL;
     FILE *archivo = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_DIAGNOSTICO, -1, &consulta, NULL);
-    int total_sintomas = 0;
+    int resultado, total_sintomas = 0;
 
+    if (db == NULL || id_diagnostico <= 0 || !texto_valido(ruta_salida, TIPO_TEXTO)) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_DIAGNOSTICO, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -146,9 +150,13 @@ int reporte_tecnico_csv(sqlite3 *db, int id_diagnostico, const char *ruta_salida
 
     sqlite3_stmt *consulta = NULL;
     FILE *archivo = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_DIAGNOSTICO, -1, &consulta, NULL);
-    int es_primero = 1;
+    int resultado, es_primero = 1;
 
+    if (db == NULL || id_diagnostico <= 0 || !texto_valido(ruta_salida, TIPO_TEXTO)) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_DIAGNOSTICO, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -222,6 +230,10 @@ int reporte_estadistico_txt(sqlite3 *db, const char *ruta_salida) {
     float promedio_kilometraje = 0, desviacion_kilometraje = 0;
     float promedio_consumo = 0, desviacion_consumo = 0;
     float porcentaje_gravedad[4];
+
+    if (db == NULL || !texto_valido(ruta_salida, TIPO_TEXTO)) {
+        return BD_ERR_PARAM;
+    }
 
     resultado = estadisticas_resumen_general(
         db, &total_vehiculos, &total_diagnosticos,
@@ -361,6 +373,10 @@ int reporte_estadistico_csv(sqlite3 *db, const char *ruta_salida) {
     float promedio_kilometraje = 0, desviacion_kilometraje = 0;
     float promedio_consumo = 0, desviacion_consumo = 0;
 
+    if (db == NULL || !texto_valido(ruta_salida, TIPO_TEXTO)) {
+        return BD_ERR_PARAM;
+    }
+
     resultado = estadisticas_resumen_general(
         db, &total_vehiculos, &total_diagnosticos,
         &promedio_probabilidad, &desviacion_probabilidad,
@@ -486,6 +502,10 @@ int reporte_estadistico_csv(sqlite3 *db, const char *ruta_salida) {
 void reportes_menu_gestion(sqlite3 *db) {
     int opcion, id_diagnostico, resultado;
     char ruta[MAX_DESC];
+
+    if (db == NULL) {
+        return;
+    }
 
     do {
         printf("\n========================================\n");
