@@ -76,6 +76,10 @@ int estadisticas_resumen_general(
     float *probabilidades = NULL, *gravedades = NULL, *costos = NULL;
     float *kilometrajes = NULL, *consumos = NULL;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     if (consultar_entero_unico(db, SQL_CONTAR_VEHICULOS, &cantidad_vehiculos) != BD_OK ||
         consultar_entero_unico(db, SQL_CONTAR_DIAGNOSTICOS, &cantidad_diagnosticos) != BD_OK) {
         return BD_ERR_SQL;
@@ -165,6 +169,10 @@ int estadisticas_frecuencia_fallas(
     sqlite3_stmt *consulta = NULL;
     int indice, id_falla, cantidad, total = 0, resultado;
 
+    if (db == NULL || conteo_fallas == NULL || porcentaje_fallas == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     for (indice = 0; indice < NUM_FALLAS; indice++) {
         conteo_fallas[indice] = 0;
         porcentaje_fallas[indice] = 0.0f;
@@ -210,6 +218,10 @@ int estadisticas_frecuencia_sintomas(
         "SELECT id_sintoma, COUNT(*) FROM diagnostico_sintomas GROUP BY id_sintoma;";
     sqlite3_stmt *consulta = NULL;
     int indice, id_sintoma, cantidad, total = 0, resultado;
+
+    if (db == NULL || conteo_sintomas == NULL || porcentaje_sintomas == NULL) {
+        return BD_ERR_PARAM;
+    }
 
     for (indice = 0; indice < NUM_SINTOMAS; indice++) {
         conteo_sintomas[indice] = 0;
@@ -257,6 +269,10 @@ int estadisticas_frecuencia_gravedad(
     sqlite3_stmt *consulta = NULL;
     int indice, gravedad, cantidad, total = 0, resultado;
 
+    if (db == NULL || conteo_grav == NULL || porcentaje_grav == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     for (indice = 0; indice < 4; indice++) {
         conteo_grav[indice] = 0;
         porcentaje_grav[indice] = 0.0f;
@@ -302,6 +318,10 @@ int estadisticas_mostrar_resumen(sqlite3 *db) {
     float promedio_consumo = 0, desviacion_consumo = 0;
     float porcentaje_gravedad[4];
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     resultado = estadisticas_resumen_general(
         db, &total_vehiculos, &total_diagnosticos,
         &promedio_probabilidad, &desviacion_probabilidad,
@@ -343,6 +363,10 @@ int estadisticas_mostrar_fallas_frecuentes(sqlite3 *db) {
     sqlite3_stmt *consulta = NULL;
     int total_diagnosticos = 0, resultado, filas = 0, cantidad;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnosticos;", &total_diagnosticos) != BD_OK) {
         return BD_ERR_SQL;
     }
@@ -382,6 +406,10 @@ int estadisticas_mostrar_sintomas_mas_reportados(sqlite3 *db) {
         "ORDER BY total DESC, s.id_sintoma ASC;";
     sqlite3_stmt *consulta = NULL;
     int total_reportes = 0, resultado, filas = 0, cantidad;
+
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
 
     if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnostico_sintomas;", &total_reportes) != BD_OK) {
         return BD_ERR_SQL;
@@ -426,6 +454,10 @@ int estadisticas_mostrar_marcas_incidencias(sqlite3 *db) {
     sqlite3_stmt *consulta = NULL;
     int total_diagnosticos = 0, resultado, filas = 0, cantidad;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnosticos;", &total_diagnosticos) != BD_OK) {
         return BD_ERR_SQL;
     }
@@ -467,9 +499,13 @@ int estadisticas_mostrar_tendencias_mensuales(sqlite3 *db) {
         "GROUP BY mes "
         "ORDER BY mes ASC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_TENDENCIAS, -1, &consulta, NULL);
-    int filas = 0;
+    int resultado, filas = 0;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_TENDENCIAS, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -512,6 +548,10 @@ int estadisticas_mostrar_componentes_afectados(sqlite3 *db) {
     sqlite3_stmt *consulta = NULL;
     int total_reportes = 0, resultado, filas = 0, cantidad;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     if (consultar_entero_unico(db, "SELECT COUNT(*) FROM diagnostico_sintomas;", &total_reportes) != BD_OK) {
         return BD_ERR_SQL;
     }
@@ -546,6 +586,10 @@ int estadisticas_mostrar_componentes_afectados(sqlite3 *db) {
 
 void estadisticas_menu_gestion(sqlite3 *db) {
     int opcion;
+
+    if (db == NULL) {
+        return;
+    }
 
     do {
         printf("\n========================================\n");

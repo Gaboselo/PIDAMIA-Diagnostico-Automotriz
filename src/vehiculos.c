@@ -60,6 +60,41 @@ const char *vehiculo_texto_estado(int codigo) {
     return "Desconocido";
 }
 
+static int validar_datos_vehiculo(
+    const char *marca,
+    const char *modelo,
+    int anio,
+    float kilometraje,
+    int combustible,
+    int transmision,
+    int estado,
+    float consumo,
+    int mantenimiento
+) {
+    if (!texto_valido(marca, TIPO_LETRAS) || !texto_valido(modelo, TIPO_ALFANUM)) {
+        return 0;
+    }
+    if (anio < ANIO_MIN || anio > ANIO_MAX) {
+        return 0;
+    }
+    if (kilometraje < 0.0f || consumo <= 0.0f) {
+        return 0;
+    }
+    if (combustible < COMB_GASOLINA || combustible > COMB_ELECTRICO) {
+        return 0;
+    }
+    if (transmision < TRANS_MANUAL || transmision > TRANS_AUTOMATICA) {
+        return 0;
+    }
+    if (estado < EST_EXCELENTE || estado > EST_DEFICIENTE) {
+        return 0;
+    }
+    if (mantenimiento != 0 && mantenimiento != 1) {
+        return 0;
+    }
+    return 1;
+}
+
 int vehiculo_registrar(
     sqlite3 *db,
     const char *marca,
@@ -83,6 +118,12 @@ int vehiculo_registrar(
     char marca_canonica[MAX_STR];
     char modelo_canonico[MAX_STR];
     int id_marca = 0, id_modelo = 0, resultado;
+
+    if (db == NULL || !validar_datos_vehiculo(
+            marca, modelo, anio, kilometraje, tipo_combustible,
+            tipo_transmision, estado_general, consumo, mantenimiento_al_dia)) {
+        return BD_ERR_PARAM;
+    }
 
     resultado = marcas_modelos_asegurar(
         db, marca, modelo, anio, tipo_combustible, tipo_transmision, consumo,
@@ -144,8 +185,13 @@ int vehiculo_obtener_por_id(
         "FROM vehiculos WHERE id_vehiculo = ?;";
 
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
+    int resultado;
 
+    if (db == NULL || id_vehiculo <= 0) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -196,6 +242,12 @@ int vehiculo_editar(
     char modelo_canonico[MAX_STR];
     int id_marca = 0, id_modelo = 0, resultado, cambios;
 
+    if (db == NULL || id_vehiculo <= 0 || !validar_datos_vehiculo(
+            marca, modelo, anio, kilometraje, tipo_combustible,
+            tipo_transmision, estado_general, consumo, mantenimiento_al_dia)) {
+        return BD_ERR_PARAM;
+    }
+
     resultado = marcas_modelos_asegurar(
         db, marca, modelo, anio, tipo_combustible, tipo_transmision, consumo,
         &id_marca, &id_modelo,
@@ -239,9 +291,13 @@ static int vehiculo_cambiar_activo(sqlite3 *db, int id_vehiculo, int nuevo_estad
         "UPDATE vehiculos SET activo = ? WHERE id_vehiculo = ?;";
 
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
-    int cambios;
+    int resultado, cambios;
 
+    if (db == NULL || id_vehiculo <= 0 || (nuevo_estado != 0 && nuevo_estado != 1)) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -325,6 +381,12 @@ int vehiculo_registrar_con_placa_y_dueno(
         estado_final = EST_BUENO;
     }
 
+    if (db == NULL || !validar_datos_vehiculo(
+            marca, modelo, anio, kilometraje, combustible_final,
+            tipo_transmision, estado_final, consumo, mantenimiento_al_dia)) {
+        return BD_ERR_PARAM;
+    }
+
     resultado = marcas_modelos_asegurar(
         db, marca, modelo, anio, combustible_final, tipo_transmision, consumo,
         &id_marca, &id_modelo,
@@ -397,9 +459,14 @@ int vehiculo_actualizar_uso(
         "SET kilometraje = ?, mantenimiento_al_dia = ?, consumo = ? "
         "WHERE id_vehiculo = ? AND activo = 1;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
-    int cambios;
+    int resultado, cambios;
 
+    if (db == NULL || id_vehiculo <= 0 || kilometraje < 0.0f || consumo <= 0.0f ||
+        (mantenimiento_al_dia != 0 && mantenimiento_al_dia != 1)) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_ACTUALIZAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -449,6 +516,13 @@ int vehiculo_buscar(
     char patron[MAX_STR + 3];
     const char *texto_filtro = (filtro_marca_modelo != NULL) ? filtro_marca_modelo : "";
     int resultado, encontrados = 0;
+
+    if (db == NULL || filtro_combustible < 0 || filtro_combustible > COMB_ELECTRICO) {
+        return BD_ERR_PARAM;
+    }
+    if (filtro_anio_min > 0 && filtro_anio_max > 0 && filtro_anio_min > filtro_anio_max) {
+        return BD_ERR_PARAM;
+    }
 
     if (texto_filtro[0] != '\0') {
         snprintf(patron, sizeof(patron), "%%%s%%", texto_filtro);
@@ -573,6 +647,13 @@ int vehiculo_cargar_arreglos(
     sqlite3_stmt *consulta = NULL;
     int resultado, total = 0, indice = 0;
 
+    if (db == NULL || ids == NULL || marcas == NULL || modelos == NULL ||
+        anios == NULL || kilometrajes == NULL || combustibles == NULL ||
+        transmisiones == NULL || estados == NULL || consumos == NULL ||
+        mantenimientos == NULL || cantidad_out == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     *ids = NULL;
     *marcas = NULL;
     *modelos = NULL;
@@ -674,8 +755,8 @@ static void flujo_registrar(sqlite3 *db) {
             &combustible_sugerido, &transmision_sugerida, &consumo_sugerido
         );
     } else {
-        leer_cadena_segura("Marca: ", marca, MAX_STR);
-        leer_cadena_segura("Modelo: ", modelo, MAX_STR);
+        leer_texto_tipo("Marca: ", marca, MAX_STR, TIPO_LETRAS);
+        leer_texto_tipo("Modelo: ", modelo, MAX_STR, TIPO_ALFANUM);
     }
 
     anio = leer_entero_rango("Anio: ", ANIO_MIN, ANIO_MAX);
@@ -742,8 +823,8 @@ static void flujo_editar(sqlite3 *db) {
             &combustible_sugerido, &transmision_sugerida, &consumo_sugerido
         );
     } else {
-        leer_cadena_segura("Nueva marca: ", marca, MAX_STR);
-        leer_cadena_segura("Nuevo modelo: ", modelo, MAX_STR);
+        leer_texto_tipo("Nueva marca: ", marca, MAX_STR, TIPO_LETRAS);
+        leer_texto_tipo("Nuevo modelo: ", modelo, MAX_STR, TIPO_ALFANUM);
     }
 
     anio = leer_entero_rango("Nuevo anio: ", ANIO_MIN, ANIO_MAX);
@@ -785,12 +866,16 @@ static void flujo_buscar(sqlite3 *db) {
     printf("\n--- Buscar Vehiculos ---\n");
     usar_texto = leer_confirmacion("Filtrar por marca o modelo?");
     if (usar_texto) {
-        leer_cadena_segura("Texto a buscar: ", filtro, MAX_STR);
+        leer_texto_tipo("Texto a buscar: ", filtro, MAX_STR, TIPO_ALFANUM);
     } else {
         filtro[0] = '\0';
     }
     anio_min = leer_entero_rango("Anio minimo (0 para ignorar): ", 0, ANIO_MAX);
     anio_max = leer_entero_rango("Anio maximo (0 para ignorar): ", 0, ANIO_MAX);
+    if (anio_min > 0 && anio_max > 0 && anio_max < anio_min) {
+        printf("  [Aviso] El anio maximo era menor que el minimo; se ajusto a %d.\n", anio_min);
+        anio_max = anio_min;
+    }
     combustible = leer_entero_rango(
         "Combustible (0=Todos, 1=Gasolina, 2=Diesel, 3=Hibrido, 4=Electrico): ",
         0, COMB_ELECTRICO);
@@ -831,6 +916,10 @@ static void flujo_reactivar(sqlite3 *db) {
 
 void vehiculo_menu_gestion(sqlite3 *db) {
     int opcion;
+
+    if (db == NULL) {
+        return;
+    }
 
     do {
         printf("\n========================================\n");

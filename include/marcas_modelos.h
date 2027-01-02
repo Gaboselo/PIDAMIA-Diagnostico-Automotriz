@@ -3,8 +3,19 @@
 
 #include <sqlite3.h>
 
+#define RUTA_CATALOGO_CSV "catalogos/carros_mundo.csv"
+
 /* Carga inicial del catalogo de marcas y modelos en SQLite (idempotente) */
 int marcas_modelos_sembrar(sqlite3 *db);
+
+/* Importa marcas y modelos de carros desde un archivo CSV (idempotente) */
+int marcas_modelos_importar_csv(
+    sqlite3 *db,
+    const char *ruta_csv,
+    int *marcas_nuevas,
+    int *modelos_nuevos,
+    int *filas_omitidas
+);
 
 /* Gestion y consultas de marcas */
 int marca_registrar(

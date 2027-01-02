@@ -31,9 +31,13 @@ int sintomas_listar_todos(sqlite3 *db) {
         "SELECT id_sintoma, nombre, categoria, descripcion "
         "FROM sintomas ORDER BY id_sintoma ASC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
-    int total = 0;
+    int resultado, total = 0;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -63,9 +67,13 @@ int sintomas_listar_categorias(sqlite3 *db) {
         "SELECT categoria, COUNT(*) FROM sintomas "
         "GROUP BY categoria ORDER BY categoria ASC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_CATEGORIAS, -1, &consulta, NULL);
-    int total = 0;
+    int resultado, total = 0;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_CATEGORIAS, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -90,6 +98,10 @@ int sintomas_listar_por_categoria(sqlite3 *db, const char *categoria) {
     sqlite3_stmt *consulta = NULL;
     char patron[MAX_TEXTO_CORTO + 3];
     int resultado, total = 0;
+
+    if (db == NULL || categoria == NULL || categoria[0] == '\0') {
+        return BD_ERR_PARAM;
+    }
 
     snprintf(patron, sizeof(patron), "%%%s%%", categoria);
     resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
@@ -132,6 +144,10 @@ int sintomas_buscar(sqlite3 *db, const char *texto) {
     char patron[MAX_DESC + 3];
     int resultado, total = 0;
 
+    if (db == NULL || texto == NULL || texto[0] == '\0') {
+        return BD_ERR_PARAM;
+    }
+
     snprintf(patron, sizeof(patron), "%%%s%%", texto);
     resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
@@ -168,6 +184,10 @@ int sintomas_buscar(sqlite3 *db, const char *texto) {
 
 int sintomas_capturar_vector(sqlite3 *db, int sintomas[NUM_SINTOMAS]) {
     int indice, id_sintoma, activos = 0;
+
+    if (db == NULL || sintomas == NULL) {
+        return BD_ERR_PARAM;
+    }
 
     for (indice = 0; indice < NUM_SINTOMAS; indice++) {
         sintomas[indice] = 0;
@@ -208,9 +228,13 @@ int sintomas_historial_vehiculo(sqlite3 *db, int id_vehiculo) {
         "WHERE (? = 0 OR d.id_vehiculo = ?) "
         "ORDER BY d.fecha DESC, d.id_diagnostico DESC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_HISTORIAL, -1, &consulta, NULL);
-    int total = 0;
+    int resultado, total = 0;
 
+    if (db == NULL || id_vehiculo < 0) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_HISTORIAL, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -257,9 +281,13 @@ int sintomas_historial_por_sintoma(sqlite3 *db, int id_sintoma) {
         "WHERE ds.id_sintoma = ? "
         "ORDER BY d.fecha DESC, d.id_diagnostico DESC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_HISTORIAL, -1, &consulta, NULL);
-    int total = 0;
+    int resultado, total = 0;
 
+    if (db == NULL || id_sintoma < 0 || id_sintoma >= NUM_SINTOMAS) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_HISTORIAL, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -308,9 +336,13 @@ int sintomas_mostrar_detalle_diagnostico(sqlite3 *db, int id_diagnostico) {
         "INNER JOIN sintomas s ON s.id_sintoma = ds.id_sintoma "
         "WHERE ds.id_diagnostico = ? ORDER BY s.id_sintoma ASC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_DIAGNOSTICO, -1, &consulta, NULL);
-    int total_sintomas = 0;
+    int resultado, total_sintomas = 0;
 
+    if (db == NULL || id_diagnostico <= 0) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_DIAGNOSTICO, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -370,9 +402,13 @@ int fallas_listar_catalogo(sqlite3 *db) {
         "SELECT id_falla, nombre, costo_min_usd, costo_max_usd, gravedad_base "
         "FROM fallas ORDER BY id_falla ASC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
-    int total = 0;
+    int resultado, total = 0;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -398,6 +434,10 @@ int fallas_mostrar_detalle(sqlite3 *db, int id_falla) {
     float costo_min = 0.0f, costo_max = 0.0f;
     int gravedad = 0, resultado;
 
+    if (db == NULL || id_falla < 0 || id_falla >= NUM_FALLAS) {
+        return BD_ERR_PARAM;
+    }
+
     resultado = bd_obtener_falla(db, id_falla,
                                  nombre, sizeof(nombre),
                                  causas, sizeof(causas),
@@ -420,6 +460,10 @@ void sintomas_menu_gestion(sqlite3 *db) {
     int opcion, id_buscado;
     char texto[MAX_STR];
 
+    if (db == NULL) {
+        return;
+    }
+
     do {
         printf("\n========================================\n");
         printf("  SINTOMAS, CONOCIMIENTO E HISTORIAL\n");
@@ -440,7 +484,7 @@ void sintomas_menu_gestion(sqlite3 *db) {
         if (opcion == 2) sintomas_listar_categorias(db);
         if (opcion == 3) {
             sintomas_listar_categorias(db);
-            leer_cadena_segura("Categoria (o parte del nombre): ", texto, MAX_STR);
+            leer_texto_tipo("Categoria (o parte del nombre): ", texto, MAX_STR, TIPO_LETRAS);
             sintomas_listar_por_categoria(db, texto);
         }
         if (opcion == 4) {
