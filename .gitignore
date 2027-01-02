@@ -428,3 +428,10 @@ FodyWeavers.xsd
 # Ejecutables compilados
 tests/tests_ia.exe
 pidamia.exe
+
+# Base de datos local SQLite
+pidamia.db
+*.db-journal
+*.db-wal
+*.db-shm
+
