@@ -2,6 +2,8 @@
 #include "bd.h"
 #include "marcas_modelos.h"
 #include "vehiculos.h"
+#include "estadisticas.h"
+#include "reportes.h"
 #include "validaciones.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -122,14 +124,18 @@ void datos_normalizar_placa(const char *entrada, char salida[MAX_PLACA]) {
     salida[indice_salida] = '\0';
 }
 
-int datos_inicializar(void) {
+int datos_inicializar_con_ruta(const char *ruta_db) {
     int id_v1 = 0, id_v2 = 0, id_v3 = 0;
+    const char *ruta_final = RUTA_BD_DEFAULT;
 
     if (db_app != NULL) {
         return DATOS_OK;
     }
+    if (ruta_db != NULL && ruta_db[0] != '\0') {
+        ruta_final = ruta_db;
+    }
 
-    if (bd_abrir(RUTA_BD_DEFAULT, &db_app) != BD_OK) {
+    if (bd_abrir(ruta_final, &db_app) != BD_OK) {
         db_app = NULL;
         return DATOS_ERR_PARAM;
     }
@@ -164,6 +170,10 @@ int datos_inicializar(void) {
     }
 
     return DATOS_OK;
+}
+
+int datos_inicializar(void) {
+    return datos_inicializar_con_ruta(RUTA_BD_DEFAULT);
 }
 
 void datos_cerrar(void) {
@@ -598,6 +608,108 @@ int datos_guardar_diagnostico(
     return DATOS_OK;
 }
 
+static int cargar_diagnostico_desde_consulta(
+    sqlite3_stmt *consulta,
+    int *id_diag,
+    int *id_vehiculo,
+    char fecha[MAX_FECHA],
+    int sintomas[NUM_SINTOMAS],
+    float prob_fallas[NUM_FALLAS],
+    int *falla_principal,
+    float *prob_principal,
+    int *gravedad,
+    float *costo_min,
+    float *costo_max,
+    char recomendacion[MAX_RECOMENDACION],
+    char nota[MAX_NOTA],
+    int *estado
+) {
+    static const char *SQL_SINTOMAS =
+        "SELECT id_sintoma FROM diagnostico_sintomas WHERE id_diagnostico = ?;";
+    static const char *SQL_FALLAS =
+        "SELECT id_falla, probabilidad FROM diagnostico_fallas WHERE id_diagnostico = ?;";
+
+    sqlite3_stmt *subconsulta = NULL;
+    int id_encontrado = sqlite3_column_int(consulta, 0);
+    int vehiculo_guardado = sqlite3_column_int(consulta, 1);
+    int falla_guardada = sqlite3_column_int(consulta, 3);
+    float prob_guardada = (float)sqlite3_column_double(consulta, 4);
+    int indice, total_probs = 0;
+
+    if (id_diag != NULL) {
+        *id_diag = id_encontrado;
+    }
+    if (id_vehiculo != NULL) {
+        *id_vehiculo = vehiculo_guardado;
+    }
+    if (fecha != NULL) {
+        copiar_texto(fecha, (const char *)sqlite3_column_text(consulta, 2), MAX_FECHA);
+    }
+    if (falla_principal != NULL) {
+        *falla_principal = falla_guardada;
+    }
+    if (prob_principal != NULL) {
+        *prob_principal = prob_guardada;
+    }
+    if (gravedad != NULL) {
+        *gravedad = sqlite3_column_int(consulta, 5);
+    }
+    if (costo_min != NULL) {
+        *costo_min = (float)sqlite3_column_double(consulta, 6);
+    }
+    if (costo_max != NULL) {
+        *costo_max = (float)sqlite3_column_double(consulta, 7);
+    }
+    if (recomendacion != NULL) {
+        copiar_texto(recomendacion, (const char *)sqlite3_column_text(consulta, 8), MAX_RECOMENDACION);
+    }
+    if (nota != NULL) {
+        copiar_texto(nota, (const char *)sqlite3_column_text(consulta, 9), MAX_NOTA);
+    }
+    if (estado != NULL) {
+        *estado = sqlite3_column_int(consulta, 10);
+    }
+
+    if (sintomas != NULL) {
+        for (indice = 0; indice < NUM_SINTOMAS; indice++) {
+            sintomas[indice] = 0;
+        }
+        if (sqlite3_prepare_v2(db_app, SQL_SINTOMAS, -1, &subconsulta, NULL) == SQLITE_OK) {
+            sqlite3_bind_int(subconsulta, 1, id_encontrado);
+            while (sqlite3_step(subconsulta) == SQLITE_ROW) {
+                int id_sintoma = sqlite3_column_int(subconsulta, 0);
+                if (id_sintoma >= 0 && id_sintoma < NUM_SINTOMAS) {
+                    sintomas[id_sintoma] = 1;
+                }
+            }
+            sqlite3_finalize(subconsulta);
+        }
+    }
+
+    if (prob_fallas != NULL) {
+        for (indice = 0; indice < NUM_FALLAS; indice++) {
+            prob_fallas[indice] = 0.0f;
+        }
+        if (sqlite3_prepare_v2(db_app, SQL_FALLAS, -1, &subconsulta, NULL) == SQLITE_OK) {
+            sqlite3_bind_int(subconsulta, 1, id_encontrado);
+            while (sqlite3_step(subconsulta) == SQLITE_ROW) {
+                int id_falla = sqlite3_column_int(subconsulta, 0);
+                if (id_falla >= 0 && id_falla < NUM_FALLAS) {
+                    prob_fallas[id_falla] = (float)sqlite3_column_double(subconsulta, 1);
+                    total_probs++;
+                }
+            }
+            sqlite3_finalize(subconsulta);
+        }
+        /* Compatibilidad con diagnosticos previos guardados desde consola sin tabla diagnostico_fallas */
+        if (total_probs == 0 && falla_guardada >= 0 && falla_guardada < NUM_FALLAS) {
+            prob_fallas[falla_guardada] = prob_guardada;
+        }
+    }
+
+    return DATOS_OK;
+}
+
 int datos_obtener_ultimo_diagnostico(
     int id_vehiculo,
     int *id_diag,
@@ -614,21 +726,13 @@ int datos_obtener_ultimo_diagnostico(
     int *estado
 ) {
     static const char *SQL_ULTIMO =
-        "SELECT id_diagnostico, fecha, id_falla_principal, prob_principal, "
+        "SELECT id_diagnostico, id_vehiculo, fecha, id_falla_principal, prob_principal, "
         "       gravedad_final, costo_min_est, costo_max_est, recomendacion, "
         "       COALESCE(nota, ''), COALESCE(estado, 0) "
         "FROM diagnosticos WHERE id_vehiculo = ? "
         "ORDER BY id_diagnostico DESC LIMIT 1;";
-    static const char *SQL_SINTOMAS =
-        "SELECT id_sintoma FROM diagnostico_sintomas WHERE id_diagnostico = ?;";
-    static const char *SQL_FALLAS =
-        "SELECT id_falla, probabilidad FROM diagnostico_fallas WHERE id_diagnostico = ?;";
-
     sqlite3_stmt *consulta = NULL;
-    int id_encontrado = 0;
-    int falla_guardada = 0;
-    float prob_guardada = 0.0f;
-    int indice, resultado, total_probs = 0;
+    int resultado;
 
     if (db_app == NULL || id_vehiculo <= 0) {
         return DATOS_ERR_NO_ENCONTRADO;
@@ -646,80 +750,59 @@ int datos_obtener_ultimo_diagnostico(
         return DATOS_ERR_NO_ENCONTRADO;
     }
 
-    id_encontrado = sqlite3_column_int(consulta, 0);
-    falla_guardada = sqlite3_column_int(consulta, 2);
-    prob_guardada = (float)sqlite3_column_double(consulta, 3);
-
-    if (id_diag != NULL) {
-        *id_diag = id_encontrado;
-    }
-    if (fecha != NULL) {
-        copiar_texto(fecha, (const char *)sqlite3_column_text(consulta, 1), MAX_FECHA);
-    }
-    if (falla_principal != NULL) {
-        *falla_principal = falla_guardada;
-    }
-    if (prob_principal != NULL) {
-        *prob_principal = prob_guardada;
-    }
-    if (gravedad != NULL) {
-        *gravedad = sqlite3_column_int(consulta, 4);
-    }
-    if (costo_min != NULL) {
-        *costo_min = (float)sqlite3_column_double(consulta, 5);
-    }
-    if (costo_max != NULL) {
-        *costo_max = (float)sqlite3_column_double(consulta, 6);
-    }
-    if (recomendacion != NULL) {
-        copiar_texto(recomendacion, (const char *)sqlite3_column_text(consulta, 7), MAX_RECOMENDACION);
-    }
-    if (nota != NULL) {
-        copiar_texto(nota, (const char *)sqlite3_column_text(consulta, 8), MAX_NOTA);
-    }
-    if (estado != NULL) {
-        *estado = sqlite3_column_int(consulta, 9);
-    }
+    resultado = cargar_diagnostico_desde_consulta(
+        consulta, id_diag, NULL, fecha, sintomas, prob_fallas,
+        falla_principal, prob_principal, gravedad, costo_min, costo_max,
+        recomendacion, nota, estado);
     sqlite3_finalize(consulta);
+    return resultado;
+}
 
-    if (sintomas != NULL) {
-        for (indice = 0; indice < NUM_SINTOMAS; indice++) {
-            sintomas[indice] = 0;
-        }
-        if (sqlite3_prepare_v2(db_app, SQL_SINTOMAS, -1, &consulta, NULL) == SQLITE_OK) {
-            sqlite3_bind_int(consulta, 1, id_encontrado);
-            while (sqlite3_step(consulta) == SQLITE_ROW) {
-                int id_sintoma = sqlite3_column_int(consulta, 0);
-                if (id_sintoma >= 0 && id_sintoma < NUM_SINTOMAS) {
-                    sintomas[id_sintoma] = 1;
-                }
-            }
-            sqlite3_finalize(consulta);
-        }
+int datos_obtener_diagnostico_por_id(
+    int id_diag,
+    int *id_vehiculo,
+    char fecha[MAX_FECHA],
+    int sintomas[NUM_SINTOMAS],
+    float prob_fallas[NUM_FALLAS],
+    int *falla_principal,
+    float *prob_principal,
+    int *gravedad,
+    float *costo_min,
+    float *costo_max,
+    char recomendacion[MAX_RECOMENDACION],
+    char nota[MAX_NOTA],
+    int *estado
+) {
+    static const char *SQL_POR_ID =
+        "SELECT id_diagnostico, id_vehiculo, fecha, id_falla_principal, prob_principal, "
+        "       gravedad_final, costo_min_est, costo_max_est, recomendacion, "
+        "       COALESCE(nota, ''), COALESCE(estado, 0) "
+        "FROM diagnosticos WHERE id_diagnostico = ?;";
+    sqlite3_stmt *consulta = NULL;
+    int resultado;
+
+    if (db_app == NULL || id_diag <= 0) {
+        return DATOS_ERR_NO_ENCONTRADO;
     }
 
-    if (prob_fallas != NULL) {
-        for (indice = 0; indice < NUM_FALLAS; indice++) {
-            prob_fallas[indice] = 0.0f;
-        }
-        if (sqlite3_prepare_v2(db_app, SQL_FALLAS, -1, &consulta, NULL) == SQLITE_OK) {
-            sqlite3_bind_int(consulta, 1, id_encontrado);
-            while (sqlite3_step(consulta) == SQLITE_ROW) {
-                int id_falla = sqlite3_column_int(consulta, 0);
-                if (id_falla >= 0 && id_falla < NUM_FALLAS) {
-                    prob_fallas[id_falla] = (float)sqlite3_column_double(consulta, 1);
-                    total_probs++;
-                }
-            }
-            sqlite3_finalize(consulta);
-        }
-        /* Compatibilidad con diagnosticos previos guardados desde consola sin tabla diagnostico_fallas */
-        if (total_probs == 0 && falla_guardada >= 0 && falla_guardada < NUM_FALLAS) {
-            prob_fallas[falla_guardada] = prob_guardada;
-        }
+    resultado = sqlite3_prepare_v2(db_app, SQL_POR_ID, -1, &consulta, NULL);
+    if (resultado != SQLITE_OK) {
+        return DATOS_ERR_NO_ENCONTRADO;
     }
 
-    return DATOS_OK;
+    sqlite3_bind_int(consulta, 1, id_diag);
+    resultado = sqlite3_step(consulta);
+    if (resultado != SQLITE_ROW) {
+        sqlite3_finalize(consulta);
+        return DATOS_ERR_NO_ENCONTRADO;
+    }
+
+    resultado = cargar_diagnostico_desde_consulta(
+        consulta, NULL, id_vehiculo, fecha, sintomas, prob_fallas,
+        falla_principal, prob_principal, gravedad, costo_min, costo_max,
+        recomendacion, nota, estado);
+    sqlite3_finalize(consulta);
+    return resultado;
 }
 
 int datos_listar_diagnosticos_vehiculo(int id_vehiculo, int ids_salida[], int max_salida) {
@@ -879,4 +962,307 @@ int datos_buscar_modelos(
 
     sqlite3_finalize(consulta);
     return cantidad;
+}
+
+int datos_obtener_resumen_estadistico(
+    int *total_vehiculos_activos,
+    int *total_diagnosticos,
+    float *prom_km,
+    float *prom_consumo,
+    float *prom_costo_medio,
+    float *prom_gravedad,
+    float *prom_probabilidad)
+{
+    int resultado;
+
+    if (db_app == NULL) {
+        return DATOS_ERR_PARAM;
+    }
+
+    resultado = estadisticas_resumen_general(
+        db_app,
+        total_vehiculos_activos,
+        total_diagnosticos,
+        prom_probabilidad,
+        NULL,
+        prom_gravedad,
+        NULL,
+        prom_costo_medio,
+        NULL,
+        prom_km,
+        NULL,
+        prom_consumo,
+        NULL);
+
+    if (resultado != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+    return DATOS_OK;
+}
+
+int datos_top_fallas_frecuentes(
+    int ids_fallas[],
+    int conteos[],
+    float porcentajes[],
+    int max_salida)
+{
+    static const char *SQL_TOP =
+        "SELECT id_falla_principal, COUNT(*) AS total "
+        "FROM diagnosticos "
+        "GROUP BY id_falla_principal "
+        "ORDER BY total DESC, id_falla_principal ASC LIMIT ?;";
+    static const char *SQL_TOTAL = "SELECT COUNT(*) FROM diagnosticos;";
+    sqlite3_stmt *consulta = NULL;
+    int total_diag = 0;
+    int cantidad = 0;
+
+    if (db_app == NULL || ids_fallas == NULL || max_salida <= 0) {
+        return 0;
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_TOTAL, -1, &consulta, NULL) == SQLITE_OK) {
+        if (sqlite3_step(consulta) == SQLITE_ROW) {
+            total_diag = sqlite3_column_int(consulta, 0);
+        }
+        sqlite3_finalize(consulta);
+    }
+    if (total_diag <= 0) {
+        return 0;
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_TOP, -1, &consulta, NULL) != SQLITE_OK) {
+        return 0;
+    }
+    sqlite3_bind_int(consulta, 1, max_salida);
+
+    while (cantidad < max_salida && sqlite3_step(consulta) == SQLITE_ROW) {
+        int id_falla = sqlite3_column_int(consulta, 0);
+        int cuenta = sqlite3_column_int(consulta, 1);
+
+        ids_fallas[cantidad] = id_falla;
+        if (conteos != NULL) {
+            conteos[cantidad] = cuenta;
+        }
+        if (porcentajes != NULL) {
+            porcentajes[cantidad] = ((float)cuenta * 100.0f) / (float)total_diag;
+        }
+        cantidad++;
+    }
+
+    sqlite3_finalize(consulta);
+    return cantidad;
+}
+
+int datos_top_marcas_incidencias(
+    char marcas[][MAX_TEXTO_CORTO],
+    int conteos[],
+    float porcentajes[],
+    float costo_prom_usd[],
+    int max_salida)
+{
+    static const char *SQL_TOP =
+        "SELECT v.marca, COUNT(d.id_diagnostico) AS total, "
+        "       AVG((d.costo_min_est + d.costo_max_est) * 0.5) "
+        "FROM diagnosticos d "
+        "INNER JOIN vehiculos v ON v.id_vehiculo = d.id_vehiculo "
+        "GROUP BY v.marca "
+        "ORDER BY total DESC, v.marca ASC LIMIT ?;";
+    static const char *SQL_TOTAL = "SELECT COUNT(*) FROM diagnosticos;";
+    sqlite3_stmt *consulta = NULL;
+    int total_diag = 0;
+    int cantidad = 0;
+
+    if (db_app == NULL || marcas == NULL || max_salida <= 0) {
+        return 0;
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_TOTAL, -1, &consulta, NULL) == SQLITE_OK) {
+        if (sqlite3_step(consulta) == SQLITE_ROW) {
+            total_diag = sqlite3_column_int(consulta, 0);
+        }
+        sqlite3_finalize(consulta);
+    }
+    if (total_diag <= 0) {
+        return 0;
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_TOP, -1, &consulta, NULL) != SQLITE_OK) {
+        return 0;
+    }
+    sqlite3_bind_int(consulta, 1, max_salida);
+
+    while (cantidad < max_salida && sqlite3_step(consulta) == SQLITE_ROW) {
+        int cuenta = sqlite3_column_int(consulta, 1);
+
+        copiar_texto(
+            marcas[cantidad],
+            (const char *)sqlite3_column_text(consulta, 0),
+            MAX_TEXTO_CORTO);
+        if (conteos != NULL) {
+            conteos[cantidad] = cuenta;
+        }
+        if (porcentajes != NULL) {
+            porcentajes[cantidad] = ((float)cuenta * 100.0f) / (float)total_diag;
+        }
+        if (costo_prom_usd != NULL) {
+            costo_prom_usd[cantidad] = (float)sqlite3_column_double(consulta, 2);
+        }
+        cantidad++;
+    }
+
+    sqlite3_finalize(consulta);
+    return cantidad;
+}
+
+static int generar_nombre_timestamp(const char *prefijo, const char *extension, char salida[MAX_RUTA]) {
+    static const char *SQL_TS =
+        "SELECT strftime('%Y%m%d_%H%M%S', 'now', 'localtime');";
+    sqlite3_stmt *consulta = NULL;
+    char sello[32];
+
+    if (db_app == NULL || salida == NULL) {
+        return DATOS_ERR_PARAM;
+    }
+
+    sello[0] = '\0';
+    if (sqlite3_prepare_v2(db_app, SQL_TS, -1, &consulta, NULL) != SQLITE_OK) {
+        return DATOS_ERR_PARAM;
+    }
+    if (sqlite3_step(consulta) == SQLITE_ROW) {
+        copiar_texto(sello, (const char *)sqlite3_column_text(consulta, 0), (int)sizeof(sello));
+    }
+    sqlite3_finalize(consulta);
+
+    if (sello[0] == '\0') {
+        return DATOS_ERR_PARAM;
+    }
+    snprintf(salida, MAX_RUTA, "%s_%s.%s", prefijo, sello, extension);
+    return DATOS_OK;
+}
+
+int datos_exportar_reporte_tecnico_txt(int id_diag, char ruta_out[MAX_RUTA]) {
+    char ruta[MAX_RUTA];
+    int resultado;
+
+    if (db_app == NULL || id_diag <= 0) {
+        return DATOS_ERR_PARAM;
+    }
+    snprintf(ruta, sizeof(ruta), "reporte_tecnico_%d.txt", id_diag);
+
+    resultado = reporte_tecnico_txt(db_app, id_diag, ruta);
+    if (resultado == BD_ERR_NO_ENC) {
+        return DATOS_ERR_NO_ENCONTRADO;
+    }
+    if (resultado != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+    if (ruta_out != NULL) {
+        copiar_texto(ruta_out, ruta, MAX_RUTA);
+    }
+    return DATOS_OK;
+}
+
+int datos_exportar_reporte_tecnico_csv(int id_diag, char ruta_out[MAX_RUTA]) {
+    char ruta[MAX_RUTA];
+    int resultado;
+
+    if (db_app == NULL || id_diag <= 0) {
+        return DATOS_ERR_PARAM;
+    }
+    snprintf(ruta, sizeof(ruta), "reporte_tecnico_%d.csv", id_diag);
+
+    resultado = reporte_tecnico_csv(db_app, id_diag, ruta);
+    if (resultado == BD_ERR_NO_ENC) {
+        return DATOS_ERR_NO_ENCONTRADO;
+    }
+    if (resultado != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+    if (ruta_out != NULL) {
+        copiar_texto(ruta_out, ruta, MAX_RUTA);
+    }
+    return DATOS_OK;
+}
+
+int datos_exportar_reporte_estadistico_txt(char ruta_out[MAX_RUTA]) {
+    char ruta[MAX_RUTA];
+    int resultado;
+
+    if (db_app == NULL) {
+        return DATOS_ERR_PARAM;
+    }
+    if (generar_nombre_timestamp("reporte_estadistico", "txt", ruta) != DATOS_OK) {
+        return DATOS_ERR_PARAM;
+    }
+
+    resultado = reporte_estadistico_txt(db_app, ruta);
+    if (resultado != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+    if (ruta_out != NULL) {
+        copiar_texto(ruta_out, ruta, MAX_RUTA);
+    }
+    return DATOS_OK;
+}
+
+int datos_exportar_reporte_estadistico_csv(char ruta_out[MAX_RUTA]) {
+    char ruta[MAX_RUTA];
+    int resultado;
+
+    if (db_app == NULL) {
+        return DATOS_ERR_PARAM;
+    }
+    if (generar_nombre_timestamp("reporte_estadistico", "csv", ruta) != DATOS_OK) {
+        return DATOS_ERR_PARAM;
+    }
+
+    resultado = reporte_estadistico_csv(db_app, ruta);
+    if (resultado != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+    if (ruta_out != NULL) {
+        copiar_texto(ruta_out, ruta, MAX_RUTA);
+    }
+    return DATOS_OK;
+}
+
+int datos_crear_respaldo(char ruta_out[MAX_RUTA]) {
+    char ruta[MAX_RUTA];
+    int resultado;
+
+    if (db_app == NULL) {
+        return DATOS_ERR_PARAM;
+    }
+    if (bd_generar_nombre_respaldo(db_app, ruta, (int)sizeof(ruta)) != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+
+    resultado = bd_crear_respaldo(db_app, ruta);
+    if (resultado != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+    if (ruta_out != NULL) {
+        copiar_texto(ruta_out, ruta, MAX_RUTA);
+    }
+    return DATOS_OK;
+}
+
+int datos_restaurar_respaldo(const char *ruta_respaldo) {
+    int resultado;
+
+    if (db_app == NULL || ruta_respaldo == NULL || ruta_respaldo[0] == '\0') {
+        return DATOS_ERR_PARAM;
+    }
+
+    resultado = bd_restaurar_respaldo(ruta_respaldo, db_app);
+    if (resultado == BD_ERR_ABRIR) {
+        return DATOS_ERR_NO_ENCONTRADO;
+    }
+    if (resultado != BD_OK) {
+        return DATOS_ERR_PARAM;
+    }
+
+    id_cliente_demo_cache = buscar_id_usuario_por_login("cliente");
+    id_mecanico_demo_cache = buscar_id_usuario_por_login("mecanico");
+    return DATOS_OK;
 }

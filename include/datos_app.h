@@ -30,9 +30,12 @@
 #define MAX_PLACA 16
 #define MAX_FECHA 20
 #define MAX_NOTA 160
+#define MAX_RUTA 256
+#define MAX_TOP_STATS 5
 
 /* Inicializacion y cierre de la capa de datos */
 int datos_inicializar(void);
+int datos_inicializar_con_ruta(const char *ruta_db);
 void datos_cerrar(void);
 
 /* Normaliza placa (mayusculas, sin espacios ni guiones) */
@@ -123,6 +126,21 @@ int datos_obtener_ultimo_diagnostico(
     char nota[MAX_NOTA],
     int *estado);
 
+int datos_obtener_diagnostico_por_id(
+    int id_diag,
+    int *id_vehiculo,
+    char fecha[MAX_FECHA],
+    int sintomas[NUM_SINTOMAS],
+    float prob_fallas[NUM_FALLAS],
+    int *falla_principal,
+    float *prob_principal,
+    int *gravedad,
+    float *costo_min,
+    float *costo_max,
+    char recomendacion[MAX_RECOMENDACION],
+    char nota[MAX_NOTA],
+    int *estado);
+
 int datos_listar_diagnosticos_vehiculo(int id_vehiculo, int ids_salida[], int max_salida);
 int datos_cambiar_estado_diagnostico(int id_diag, int nuevo_estado);
 const char *datos_nombre_estado(int estado);
@@ -143,5 +161,38 @@ int datos_buscar_modelos(
     int transmisiones[],
     float consumos[],
     int max_salida);
+
+/* Resumen estadistico para panel del Mecanico (tipos primitivos y arreglos paralelos) */
+int datos_obtener_resumen_estadistico(
+    int *total_vehiculos_activos,
+    int *total_diagnosticos,
+    float *prom_km,
+    float *prom_consumo,
+    float *prom_costo_medio,
+    float *prom_gravedad,
+    float *prom_probabilidad);
+
+int datos_top_fallas_frecuentes(
+    int ids_fallas[],
+    int conteos[],
+    float porcentajes[],
+    int max_salida);
+
+int datos_top_marcas_incidencias(
+    char marcas[][MAX_TEXTO_CORTO],
+    int conteos[],
+    float porcentajes[],
+    float costo_prom_usd[],
+    int max_salida);
+
+/* Exportacion de reportes con un clic desde la UI */
+int datos_exportar_reporte_tecnico_txt(int id_diag, char ruta_out[MAX_RUTA]);
+int datos_exportar_reporte_tecnico_csv(int id_diag, char ruta_out[MAX_RUTA]);
+int datos_exportar_reporte_estadistico_txt(char ruta_out[MAX_RUTA]);
+int datos_exportar_reporte_estadistico_csv(char ruta_out[MAX_RUTA]);
+
+/* Respaldo y restauracion rapida de la base de datos */
+int datos_crear_respaldo(char ruta_out[MAX_RUTA]);
+int datos_restaurar_respaldo(const char *ruta_respaldo);
 
 #endif
