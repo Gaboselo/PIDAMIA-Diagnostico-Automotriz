@@ -148,24 +148,24 @@ int marcas_modelos_sembrar(sqlite3 *db) {
     static const float chevrolet_con[] = { 13.5f, 11.5f, 16.5f, 13.0f, 14.0f, 10.5f, 7.0f, 6.8f, 7.5f, 11.0f, 16.0f, 14.0f };
 
     static const char *ford_mod[] = {
-        "Fiesta", "Focus", "EcoSport", "Explorer", "F-150", "F-350",
+        "Fiesta", "Focus", "EcoSport", "Explorer", "F-150", "Mustang",
         "Ranger", "Fusion", "Escape", "Ka", "Bronco"
     };
     static const char *ford_seg[] = {
-        "Hatchback", "Sedan", "SUV", "SUV", "Pickup", "Camioneta",
+        "Hatchback", "Sedan", "SUV", "SUV", "Pickup", "Deportivo",
         "Pickup", "Sedan", "SUV", "Hatchback", "Todoterreno"
     };
-    static const int ford_ini[] = { 1997, 2000, 2004, 1995, 1985, 1990, 1998, 2006, 2001, 2004, 1980 };
+    static const int ford_ini[] = { 1997, 2000, 2004, 1995, 1985, 1965, 1998, 2006, 2001, 2004, 1980 };
     static const int ford_fin[] = { 2019, 2018, 2022, 2026, 2026, 2026, 2026, 2020, 2026, 2021, 2026 };
     static const int ford_com[] = {
         COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA,
         COMB_DIESEL, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA
     };
     static const int ford_trn[] = {
-        TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL,
+        TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA,
         TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA
     };
-    static const float ford_con[] = { 14.0f, 12.5f, 12.0f, 8.0f, 7.2f, 5.8f, 10.8f, 11.8f, 12.2f, 15.5f, 8.5f };
+    static const float ford_con[] = { 14.0f, 12.5f, 12.0f, 8.0f, 7.2f, 8.8f, 10.8f, 11.8f, 12.2f, 15.5f, 8.5f };
 
     static const char *hyundai_mod[] = { "Accent", "Elantra", "Getz", "Tucson", "Santa Fe", "Sonata", "Grand i10", "Creta" };
     static const char *hyundai_seg[] = { "Sedan", "Sedan", "Hatchback", "SUV", "SUV", "Sedan", "Hatchback", "SUV" };
@@ -183,13 +183,13 @@ int marcas_modelos_sembrar(sqlite3 *db) {
     static const int kia_trn[] = { TRANS_MANUAL, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA };
     static const float kia_con[] = { 15.0f, 17.5f, 13.8f, 11.5f, 10.0f, 12.0f, 13.8f, 13.2f };
 
-    static const char *mitsubishi_mod[] = { "Lancer", "Signo", "Montero", "Montero Sport", "L200", "Outlander", "ASX", "Panel L300" };
-    static const char *mitsubishi_seg[] = { "Sedan", "Sedan", "Todoterreno", "SUV", "Pickup", "SUV", "SUV", "Utilitario" };
-    static const int mitsubishi_ini[] = { 1993, 2001, 1992, 2000, 1998, 2005, 2011, 1995 };
-    static const int mitsubishi_fin[] = { 2017, 2010, 2021, 2026, 2026, 2026, 2024, 2022 };
+    static const char *mitsubishi_mod[] = { "Lancer", "Signo", "Montero", "Montero Sport", "L200", "Outlander", "ASX", "Eclipse Cross" };
+    static const char *mitsubishi_seg[] = { "Sedan", "Sedan", "Todoterreno", "SUV", "Pickup", "SUV", "SUV", "SUV" };
+    static const int mitsubishi_ini[] = { 1993, 2001, 1992, 2000, 1998, 2005, 2011, 2018 };
+    static const int mitsubishi_fin[] = { 2017, 2010, 2021, 2026, 2026, 2026, 2024, 2026 };
     static const int mitsubishi_com[] = { COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_DIESEL, COMB_DIESEL, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA };
-    static const int mitsubishi_trn[] = { TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL };
-    static const float mitsubishi_con[] = { 12.8f, 14.5f, 7.5f, 10.0f, 10.8f, 11.5f, 12.5f, 10.5f };
+    static const int mitsubishi_trn[] = { TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA };
+    static const float mitsubishi_con[] = { 12.8f, 14.5f, 7.5f, 10.0f, 10.8f, 11.5f, 12.5f, 12.5f };
 
     static const char *nissan_mod[] = { "Sentra", "Versa", "Tiida", "Frontier", "Pathfinder", "X-Trail", "Patrol", "Kicks" };
     static const char *nissan_seg[] = { "Sedan", "Sedan", "Hatchback", "Pickup", "SUV", "SUV", "Todoterreno", "SUV" };
@@ -231,21 +231,21 @@ int marcas_modelos_sembrar(sqlite3 *db) {
     static const int vw_trn[] = { TRANS_MANUAL, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA };
     static const float vw_con[] = { 14.5f, 14.0f, 13.5f, 13.8f, 15.2f, 11.5f, 10.8f, 14.5f };
 
-    static const char *renault_mod[] = { "Logan", "Sandero", "Duster", "Clio", "Megane", "Kangoo", "Twingo", "Kwid" };
-    static const char *renault_seg[] = { "Sedan", "Hatchback", "SUV", "Hatchback", "Sedan", "Utilitario", "Hatchback", "Hatchback" };
+    static const char *renault_mod[] = { "Logan", "Sandero", "Duster", "Clio", "Megane", "Symbol", "Twingo", "Kwid" };
+    static const char *renault_seg[] = { "Sedan", "Hatchback", "SUV", "Hatchback", "Sedan", "Sedan", "Hatchback", "Hatchback" };
     static const int renault_ini[] = { 2006, 2008, 2012, 1998, 2000, 2000, 1996, 2018 };
-    static const int renault_fin[] = { 2026, 2026, 2026, 2024, 2016, 2026, 2012, 2026 };
+    static const int renault_fin[] = { 2026, 2026, 2026, 2024, 2016, 2021, 2012, 2026 };
     static const int renault_com[] = { COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA };
     static const int renault_trn[] = { TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL };
-    static const float renault_con[] = { 14.5f, 14.2f, 12.2f, 15.5f, 12.5f, 13.0f, 16.8f, 18.0f };
+    static const float renault_con[] = { 14.5f, 14.2f, 12.2f, 15.5f, 12.5f, 14.5f, 16.8f, 18.0f };
 
-    static const char *fiat_mod[] = { "Palio", "Siena", "Uno", "Fiorino", "Strada", "Cronos", "Argo" };
-    static const char *fiat_seg[] = { "Hatchback", "Sedan", "Hatchback", "Utilitario", "Pickup", "Sedan", "Hatchback" };
-    static const int fiat_ini[] = { 1998, 1998, 1990, 1995, 2000, 2018, 2018 };
+    static const char *fiat_mod[] = { "Palio", "Siena", "Uno", "500", "Strada", "Cronos", "Argo" };
+    static const char *fiat_seg[] = { "Hatchback", "Sedan", "Hatchback", "Hatchback", "Pickup", "Sedan", "Hatchback" };
+    static const int fiat_ini[] = { 1998, 1998, 1990, 2007, 2000, 2018, 2018 };
     static const int fiat_fin[] = { 2017, 2016, 2021, 2026, 2026, 2026, 2026 };
     static const int fiat_com[] = { COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA };
     static const int fiat_trn[] = { TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL, TRANS_MANUAL };
-    static const float fiat_con[] = { 14.5f, 14.2f, 15.5f, 13.5f, 13.8f, 15.0f, 15.2f };
+    static const float fiat_con[] = { 14.5f, 14.2f, 15.5f, 16.5f, 13.8f, 15.0f, 15.2f };
 
     static const char *chery_mod[] = { "Arauca", "Orinoco", "QQ", "X1", "Tiggo 2", "Tiggo 4", "Tiggo 7", "Tiggo 8" };
     static const char *chery_seg[] = { "Hatchback", "Sedan", "Hatchback", "Crossover", "SUV", "SUV", "SUV", "SUV" };
@@ -271,12 +271,12 @@ int marcas_modelos_sembrar(sqlite3 *db) {
     static const int dodge_trn[] = { TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA };
     static const float dodge_con[] = { 11.5f, 12.5f, 14.5f, 7.2f, 8.0f, 7.5f, 10.5f };
 
-    static const char *peugeot_mod[] = { "206", "207", "208", "307", "2008", "3008", "Partner" };
-    static const char *peugeot_seg[] = { "Hatchback", "Hatchback", "Hatchback", "Hatchback", "SUV", "SUV", "Utilitario" };
-    static const int peugeot_ini[] = { 2000, 2007, 2013, 2002, 2014, 2010, 2000 };
+    static const char *peugeot_mod[] = { "206", "207", "208", "307", "2008", "3008", "308" };
+    static const char *peugeot_seg[] = { "Hatchback", "Hatchback", "Hatchback", "Hatchback", "SUV", "SUV", "Hatchback" };
+    static const int peugeot_ini[] = { 2000, 2007, 2013, 2002, 2014, 2010, 2008 };
     static const int peugeot_fin[] = { 2012, 2015, 2026, 2011, 2026, 2026, 2026 };
-    static const int peugeot_com[] = { COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_DIESEL };
-    static const int peugeot_trn[] = { TRANS_MANUAL, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL };
+    static const int peugeot_com[] = { COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA };
+    static const int peugeot_trn[] = { TRANS_MANUAL, TRANS_MANUAL, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA };
     static const float peugeot_con[] = { 15.0f, 14.8f, 15.8f, 13.0f, 14.5f, 13.5f, 14.5f };
 
     static const char *jac_mod[] = { "Arena", "Nevado", "Tepuy", "S2", "S3", "T6", "T8" };
@@ -303,13 +303,13 @@ int marcas_modelos_sembrar(sqlite3 *db) {
     static const int bmw_trn[] = { TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA };
     static const float bmw_con[] = { 12.0f, 10.5f, 12.5f, 11.0f, 9.0f };
 
-    static const char *mercedes_mod[] = { "Clase C", "Clase E", "GLA", "GLC", "Sprinter" };
-    static const char *mercedes_seg[] = { "Sedan", "Sedan", "SUV", "SUV", "Utilitario" };
+    static const char *mercedes_mod[] = { "Clase C", "Clase E", "GLA", "GLC", "Clase A" };
+    static const char *mercedes_seg[] = { "Sedan", "Sedan", "SUV", "SUV", "Hatchback" };
     static const int mercedes_ini[] = { 1995, 1996, 2014, 2016, 1998 };
     static const int mercedes_fin[] = { 2026, 2026, 2026, 2026, 2026 };
-    static const int mercedes_com[] = { COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_DIESEL };
-    static const int mercedes_trn[] = { TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_MANUAL };
-    static const float mercedes_con[] = { 12.0f, 10.8f, 13.0f, 11.2f, 9.8f };
+    static const int mercedes_com[] = { COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA, COMB_GASOLINA };
+    static const int mercedes_trn[] = { TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA, TRANS_AUTOMATICA };
+    static const float mercedes_con[] = { 12.0f, 10.8f, 13.0f, 11.2f, 14.2f };
 
     static const char *changan_mod[] = { "Alsvin", "CS15", "CS35 Plus", "CS55 Plus", "Hunter", "Uni-T" };
     static const char *changan_seg[] = { "Sedan", "SUV", "SUV", "SUV", "Pickup", "SUV" };
@@ -347,6 +347,10 @@ int marcas_modelos_sembrar(sqlite3 *db) {
     sqlite3_stmt *consulta_modelo = NULL;
     int total_marcas = (int)(sizeof(marcas_nombres) / sizeof(marcas_nombres[0]));
     int indice, resultado;
+
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
 
     if (ejecutar_sql_transaccion(db, "BEGIN IMMEDIATE;") != BD_OK) {
         return BD_ERR_SQL;
@@ -414,6 +418,194 @@ int marcas_modelos_sembrar(sqlite3 *db) {
     return ejecutar_sql_transaccion(db, "COMMIT;");
 }
 
+static int partir_csv(char *linea, char *campos[], int max_campos) {
+    int total = 0;
+    char *p = linea;
+
+    while (p != NULL && total < max_campos) {
+        char *coma = strchr(p, ',');
+        campos[total] = p;
+        total++;
+        if (coma != NULL) {
+            *coma = '\0';
+            p = coma + 1;
+        } else {
+            p = NULL;
+        }
+    }
+
+    if (p != NULL) {
+        return -1;
+    }
+    return total;
+}
+
+int marcas_modelos_importar_csv(
+    sqlite3 *db,
+    const char *ruta_csv,
+    int *marcas_nuevas,
+    int *modelos_nuevos,
+    int *filas_omitidas
+) {
+    static const char *SQL_INS_MARCA =
+        "INSERT OR IGNORE INTO marcas (nombre, pais_origen, activa) VALUES (?, ?, 1);";
+    static const char *SQL_BUSCAR_MARCA =
+        "SELECT id_marca FROM marcas WHERE nombre = ? COLLATE NOCASE;";
+    static const char *SQL_INS_MODELO =
+        "INSERT OR IGNORE INTO modelos "
+        "(id_marca, nombre, segmento, anio_inicio, anio_fin, "
+        " combustible_tipico, transmision_tipica, consumo_referencia, activo) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1);";
+    FILE *archivo = NULL;
+    sqlite3_stmt *q_marca = NULL;
+    sqlite3_stmt *q_buscar = NULL;
+    sqlite3_stmt *q_modelo = NULL;
+    char linea[512];
+    char *campos[9];
+    int nuevas_m = 0, nuevos_mo = 0, omitidas = 0;
+    int primera = 1;
+
+    if (marcas_nuevas != NULL) *marcas_nuevas = 0;
+    if (modelos_nuevos != NULL) *modelos_nuevos = 0;
+    if (filas_omitidas != NULL) *filas_omitidas = 0;
+
+    if (db == NULL || ruta_csv == NULL || ruta_csv[0] == '\0') {
+        return BD_ERR_PARAM;
+    }
+
+    archivo = fopen(ruta_csv, "r");
+    if (archivo == NULL) {
+        return BD_ERR_NO_ENC;
+    }
+
+    if (ejecutar_sql_transaccion(db, "BEGIN IMMEDIATE;") != BD_OK) {
+        fclose(archivo);
+        return BD_ERR_SQL;
+    }
+
+    if (sqlite3_prepare_v2(db, SQL_INS_MARCA, -1, &q_marca, NULL) != SQLITE_OK ||
+        sqlite3_prepare_v2(db, SQL_BUSCAR_MARCA, -1, &q_buscar, NULL) != SQLITE_OK ||
+        sqlite3_prepare_v2(db, SQL_INS_MODELO, -1, &q_modelo, NULL) != SQLITE_OK) {
+        sqlite3_finalize(q_marca);
+        sqlite3_finalize(q_buscar);
+        sqlite3_finalize(q_modelo);
+        ejecutar_sql_transaccion(db, "ROLLBACK;");
+        fclose(archivo);
+        return BD_ERR_SQL;
+    }
+
+    while (fgets(linea, sizeof(linea), archivo) != NULL) {
+        int n_campos, i, anio_ini, anio_fin, comb, trans, id_marca = 0;
+        float consumo;
+
+        recortar_espacios(linea);
+        if (linea[0] == '\0' || linea[0] == '#') {
+            continue;
+        }
+
+        n_campos = partir_csv(linea, campos, 9);
+        if (n_campos != 9) {
+            omitidas++;
+            continue;
+        }
+
+        for (i = 0; i < 9; i++) {
+            recortar_espacios(campos[i]);
+        }
+
+        if (primera) {
+            primera = 0;
+            if (strcmp(campos[0], "marca") == 0) {
+                continue;
+            }
+        }
+
+        if (!texto_valido(campos[0], TIPO_LETRAS) ||
+            !texto_valido(campos[1], TIPO_LETRAS) ||
+            !texto_valido(campos[2], TIPO_ALFANUM) ||
+            !texto_valido(campos[3], TIPO_LETRAS) ||
+            !texto_valido(campos[4], TIPO_ENTERO) ||
+            !texto_valido(campos[5], TIPO_ENTERO) ||
+            !texto_valido(campos[6], TIPO_ENTERO) ||
+            !texto_valido(campos[7], TIPO_ENTERO) ||
+            !texto_valido(campos[8], TIPO_DECIMAL)) {
+            omitidas++;
+            continue;
+        }
+
+        anio_ini = atoi(campos[4]);
+        anio_fin = atoi(campos[5]);
+        comb = atoi(campos[6]);
+        trans = atoi(campos[7]);
+        consumo = (float)atof(campos[8]);
+
+        if (anio_ini < ANIO_MIN || anio_ini > ANIO_MAX ||
+            anio_fin < anio_ini || anio_fin > ANIO_MAX ||
+            comb < COMB_GASOLINA || comb > COMB_ELECTRICO ||
+            trans < TRANS_MANUAL || trans > TRANS_AUTOMATICA ||
+            consumo <= 0.0f || consumo > 200.0f) {
+            omitidas++;
+            continue;
+        }
+
+        sqlite3_reset(q_marca);
+        sqlite3_clear_bindings(q_marca);
+        sqlite3_bind_text(q_marca, 1, campos[0], -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(q_marca, 2, campos[1], -1, SQLITE_TRANSIENT);
+        if (sqlite3_step(q_marca) != SQLITE_DONE) {
+            omitidas++;
+            continue;
+        }
+        if (sqlite3_changes(db) > 0) {
+            nuevas_m++;
+        }
+
+        sqlite3_reset(q_buscar);
+        sqlite3_clear_bindings(q_buscar);
+        sqlite3_bind_text(q_buscar, 1, campos[0], -1, SQLITE_TRANSIENT);
+        if (sqlite3_step(q_buscar) == SQLITE_ROW) {
+            id_marca = sqlite3_column_int(q_buscar, 0);
+        }
+        if (id_marca <= 0) {
+            omitidas++;
+            continue;
+        }
+
+        sqlite3_reset(q_modelo);
+        sqlite3_clear_bindings(q_modelo);
+        sqlite3_bind_int(q_modelo, 1, id_marca);
+        sqlite3_bind_text(q_modelo, 2, campos[2], -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(q_modelo, 3, campos[3], -1, SQLITE_TRANSIENT);
+        sqlite3_bind_int(q_modelo, 4, anio_ini);
+        sqlite3_bind_int(q_modelo, 5, anio_fin);
+        sqlite3_bind_int(q_modelo, 6, comb);
+        sqlite3_bind_int(q_modelo, 7, trans);
+        sqlite3_bind_double(q_modelo, 8, (double)consumo);
+        if (sqlite3_step(q_modelo) != SQLITE_DONE) {
+            omitidas++;
+            continue;
+        }
+        if (sqlite3_changes(db) > 0) {
+            nuevos_mo++;
+        }
+    }
+
+    sqlite3_finalize(q_marca);
+    sqlite3_finalize(q_buscar);
+    sqlite3_finalize(q_modelo);
+    fclose(archivo);
+
+    if (ejecutar_sql_transaccion(db, "COMMIT;") != BD_OK) {
+        ejecutar_sql_transaccion(db, "ROLLBACK;");
+        return BD_ERR_SQL;
+    }
+
+    if (marcas_nuevas != NULL) *marcas_nuevas = nuevas_m;
+    if (modelos_nuevos != NULL) *modelos_nuevos = nuevos_mo;
+    if (filas_omitidas != NULL) *filas_omitidas = omitidas;
+    return BD_OK;
+}
+
 int marca_registrar(
     sqlite3 *db,
     const char *nombre,
@@ -424,8 +616,16 @@ int marca_registrar(
         "INSERT INTO marcas (nombre, pais_origen, activa) VALUES (?, ?, 1);";
     sqlite3_stmt *consulta = NULL;
     const char *pais_final = (pais_origen != NULL && pais_origen[0] != '\0') ? pais_origen : "Desconocido";
-    int resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
+    int resultado;
 
+    if (db == NULL || !texto_valido(nombre, TIPO_LETRAS)) {
+        return BD_ERR_PARAM;
+    }
+    if (pais_origen != NULL && pais_origen[0] != '\0' && !texto_valido(pais_origen, TIPO_LETRAS)) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -455,8 +655,13 @@ int marca_obtener_por_id(
     static const char *SQL_BUSCAR =
         "SELECT nombre, pais_origen FROM marcas WHERE id_marca = ?;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
+    int resultado;
 
+    if (db == NULL || id_marca <= 0) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -483,8 +688,13 @@ int marca_buscar_por_nombre(
     static const char *SQL_BUSCAR =
         "SELECT id_marca, nombre FROM marcas WHERE nombre = ? COLLATE NOCASE;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
+    int resultado;
 
+    if (db == NULL || nombre == NULL || nombre[0] == '\0') {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -513,9 +723,13 @@ int marca_listar_todas(sqlite3 *db) {
         "GROUP BY m.id_marca, m.nombre, m.pais_origen "
         "ORDER BY m.nombre ASC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_LISTAR, -1, &consulta, NULL);
-    int total = 0;
+    int resultado, total = 0;
 
+    if (db == NULL) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_LISTAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -550,6 +764,10 @@ int marca_buscar(sqlite3 *db, const char *filtro_texto) {
     sqlite3_stmt *consulta = NULL;
     char patron[MAX_STR + 3];
     int resultado, total = 0;
+
+    if (db == NULL || filtro_texto == NULL || filtro_texto[0] == '\0') {
+        return BD_ERR_PARAM;
+    }
 
     snprintf(patron, sizeof(patron), "%%%s%%", filtro_texto);
     resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
@@ -617,6 +835,10 @@ int marca_cargar_arreglos(
         "SELECT id_marca, nombre, pais_origen FROM marcas WHERE activa = 1 ORDER BY nombre ASC;";
     sqlite3_stmt *consulta = NULL;
     int resultado, total = 0, indice = 0;
+
+    if (db == NULL || ids == NULL || nombres == NULL || paises == NULL || cantidad_out == NULL) {
+        return BD_ERR_PARAM;
+    }
 
     *ids = NULL;
     *nombres = NULL;
@@ -686,8 +908,29 @@ int modelo_registrar(
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1);";
     sqlite3_stmt *consulta = NULL;
     const char *segmento_final = (segmento != NULL && segmento[0] != '\0') ? segmento : "Sedan";
-    int resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
+    int resultado;
 
+    if (db == NULL || id_marca <= 0 || !texto_valido(nombre, TIPO_ALFANUM)) {
+        return BD_ERR_PARAM;
+    }
+    if (segmento != NULL && segmento[0] != '\0' && !texto_valido(segmento, TIPO_LETRAS)) {
+        return BD_ERR_PARAM;
+    }
+    if (anio_inicio < ANIO_MIN || anio_inicio > ANIO_MAX ||
+        anio_fin < anio_inicio || anio_fin > ANIO_MAX) {
+        return BD_ERR_PARAM;
+    }
+    if (combustible_tipico < COMB_GASOLINA || combustible_tipico > COMB_ELECTRICO) {
+        return BD_ERR_PARAM;
+    }
+    if (transmision_tipica < TRANS_MANUAL || transmision_tipica > TRANS_AUTOMATICA) {
+        return BD_ERR_PARAM;
+    }
+    if (consumo_referencia <= 0.0f) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_INSERTAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -735,8 +978,13 @@ int modelo_obtener_por_id(
         "INNER JOIN marcas ma ON ma.id_marca = mo.id_marca "
         "WHERE mo.id_modelo = ?;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
+    int resultado;
 
+    if (db == NULL || id_modelo <= 0) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -772,8 +1020,13 @@ int modelo_buscar_por_marca_y_nombre(
         "SELECT id_modelo, nombre FROM modelos "
         "WHERE id_marca = ? AND nombre = ? COLLATE NOCASE;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
+    int resultado;
 
+    if (db == NULL || id_marca <= 0 || nombre_modelo == NULL || nombre_modelo[0] == '\0') {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_BUSCAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -804,9 +1057,13 @@ int modelo_listar_por_marca(sqlite3 *db, int id_marca) {
         "WHERE mo.activo = 1 AND mo.id_marca = ? "
         "ORDER BY mo.nombre ASC;";
     sqlite3_stmt *consulta = NULL;
-    int resultado = sqlite3_prepare_v2(db, SQL_LISTAR, -1, &consulta, NULL);
-    int total = 0;
+    int resultado, total = 0;
 
+    if (db == NULL || id_marca <= 0) {
+        return BD_ERR_PARAM;
+    }
+
+    resultado = sqlite3_prepare_v2(db, SQL_LISTAR, -1, &consulta, NULL);
     if (resultado != SQLITE_OK) {
         return BD_ERR_SQL;
     }
@@ -856,6 +1113,10 @@ int modelo_buscar(sqlite3 *db, const char *filtro_texto, int filtro_combustible)
     const char *texto = (filtro_texto != NULL) ? filtro_texto : "";
     char patron[MAX_STR + 3];
     int resultado, total = 0;
+
+    if (db == NULL || filtro_combustible < 0 || filtro_combustible > COMB_ELECTRICO) {
+        return BD_ERR_PARAM;
+    }
 
     if (texto[0] != '\0') {
         snprintf(patron, sizeof(patron), "%%%s%%", texto);
@@ -960,6 +1221,13 @@ int modelo_cargar_arreglos_por_marca(
     sqlite3_stmt *consulta = NULL;
     int resultado, total = 0, indice = 0;
 
+    if (db == NULL || id_marca <= 0 || ids == NULL || nombres == NULL ||
+        segmentos == NULL || anios_inicio == NULL || anios_fin == NULL ||
+        combustibles == NULL || transmisiones == NULL || consumos == NULL ||
+        cantidad_out == NULL) {
+        return BD_ERR_PARAM;
+    }
+
     *ids = NULL;
     *nombres = NULL;
     *segmentos = NULL;
@@ -1050,6 +1318,11 @@ int marcas_modelos_asegurar(
     char nombre_marca_tmp[MAX_STR];
     char nombre_modelo_tmp[MAX_STR];
 
+    if (db == NULL || !texto_valido(marca_entrada, TIPO_LETRAS) ||
+        !texto_valido(modelo_entrada, TIPO_ALFANUM)) {
+        return BD_ERR_PARAM;
+    }
+
     if (anio_inicio < ANIO_MIN) anio_inicio = ANIO_MIN;
     if (anio_inicio > ANIO_MAX) anio_inicio = ANIO_MAX;
     if (anio_fin < anio_inicio) anio_fin = anio_inicio;
@@ -1100,6 +1373,11 @@ int marcas_modelos_seleccionar_consola(
     int id_marca = 0, id_modelo = 0, resultado, total_modelos;
     int anio_inicio = 0, anio_fin = 0;
 
+    if (db == NULL || marca_out == NULL || modelo_out == NULL ||
+        tam_marca <= 1 || tam_modelo <= 1) {
+        return BD_ERR_PARAM;
+    }
+
     if (combustible_sugerido != NULL) *combustible_sugerido = 0;
     if (transmision_sugerida != NULL) *transmision_sugerida = 0;
     if (consumo_sugerido != NULL) *consumo_sugerido = 0.0f;
@@ -1108,8 +1386,8 @@ int marcas_modelos_seleccionar_consola(
     id_marca = leer_entero_rango("Seleccione ID de marca (0 para ingresar nueva marca): ", 0, 1000000);
 
     if (id_marca == 0) {
-        leer_cadena_segura("Nombre de la nueva marca: ", marca_out, tam_marca);
-        leer_cadena_segura("Pais de origen: ", pais, sizeof(pais));
+        leer_texto_tipo("Nombre de la nueva marca: ", marca_out, tam_marca, TIPO_LETRAS);
+        leer_texto_tipo("Pais de origen: ", pais, sizeof(pais), TIPO_LETRAS);
         resultado = marca_buscar_por_nombre(db, marca_out, &id_marca, marca_out, tam_marca);
         if (resultado != BD_OK) {
             marca_registrar(db, marca_out, pais, &id_marca);
@@ -1118,21 +1396,21 @@ int marcas_modelos_seleccionar_consola(
         resultado = marca_obtener_por_id(db, id_marca, marca_out, tam_marca, pais, sizeof(pais));
         if (resultado != BD_OK) {
             printf("  [Aviso] ID de marca no encontrado. Ingrese la marca manualmente.\n");
-            leer_cadena_segura("Marca: ", marca_out, tam_marca);
-            leer_cadena_segura("Modelo: ", modelo_out, tam_modelo);
+            leer_texto_tipo("Marca: ", marca_out, tam_marca, TIPO_LETRAS);
+            leer_texto_tipo("Modelo: ", modelo_out, tam_modelo, TIPO_ALFANUM);
             return BD_OK;
         }
     }
 
     total_modelos = modelo_listar_por_marca(db, id_marca);
     if (total_modelos <= 0) {
-        leer_cadena_segura("Nombre del modelo: ", modelo_out, tam_modelo);
+        leer_texto_tipo("Nombre del modelo: ", modelo_out, tam_modelo, TIPO_ALFANUM);
         return BD_OK;
     }
 
     id_modelo = leer_entero_rango("Seleccione ID de modelo (0 para ingresar nuevo modelo): ", 0, 1000000);
     if (id_modelo == 0) {
-        leer_cadena_segura("Nombre del nuevo modelo: ", modelo_out, tam_modelo);
+        leer_texto_tipo("Nombre del nuevo modelo: ", modelo_out, tam_modelo, TIPO_ALFANUM);
         return BD_OK;
     }
 
@@ -1146,7 +1424,7 @@ int marcas_modelos_seleccionar_consola(
     );
     if (resultado != BD_OK) {
         printf("  [Aviso] ID de modelo no encontrado. Ingrese el modelo manualmente.\n");
-        leer_cadena_segura("Modelo: ", modelo_out, tam_modelo);
+        leer_texto_tipo("Modelo: ", modelo_out, tam_modelo, TIPO_ALFANUM);
         return BD_OK;
     }
 
@@ -1163,8 +1441,8 @@ static void flujo_agregar_marca(sqlite3 *db) {
     int id_nuevo = 0, resultado;
 
     printf("\n--- Registrar Nueva Marca ---\n");
-    leer_cadena_segura("Nombre de la marca: ", nombre, sizeof(nombre));
-    leer_cadena_segura("Pais de origen: ", pais, sizeof(pais));
+    leer_texto_tipo("Nombre de la marca: ", nombre, sizeof(nombre), TIPO_LETRAS);
+    leer_texto_tipo("Pais de origen: ", pais, sizeof(pais), TIPO_LETRAS);
 
     resultado = marca_registrar(db, nombre, pais, &id_nuevo);
     if (resultado == BD_OK) {
@@ -1182,8 +1460,8 @@ static void flujo_agregar_modelo(sqlite3 *db) {
     printf("\n--- Registrar Nuevo Modelo ---\n");
     marca_listar_todas(db);
     id_marca = leer_entero_rango("ID de la marca: ", 1, 1000000);
-    leer_cadena_segura("Nombre del modelo: ", nombre, sizeof(nombre));
-    leer_cadena_segura("Segmento (Sedan, Hatchback, SUV, Pickup, Todoterreno, Utilitario): ", segmento, sizeof(segmento));
+    leer_texto_tipo("Nombre del modelo: ", nombre, sizeof(nombre), TIPO_ALFANUM);
+    leer_texto_tipo("Segmento (Sedan, Hatchback, SUV, Pickup, Todoterreno, Coupe): ", segmento, sizeof(segmento), TIPO_LETRAS);
     anio_inicio = leer_entero_rango("Anio inicio de produccion: ", ANIO_MIN, ANIO_MAX);
     anio_fin = leer_entero_rango("Anio fin de produccion: ", anio_inicio, ANIO_MAX);
     combustible = leer_entero_rango(
@@ -1204,9 +1482,34 @@ static void flujo_agregar_modelo(sqlite3 *db) {
     }
 }
 
+static void flujo_importar_csv(sqlite3 *db) {
+    char ruta[MAX_STR * 2];
+    int nuevas_m = 0, nuevos_mo = 0, omitidas = 0, resultado;
+
+    printf("\n--- Importar Catalogo de Carros (.csv) ---\n");
+    printf("Archivo por defecto: %s\n", RUTA_CATALOGO_CSV);
+    if (leer_confirmacion("Usar el catalogo por defecto?")) {
+        snprintf(ruta, sizeof(ruta), "%s", RUTA_CATALOGO_CSV);
+    } else {
+        leer_cadena_segura("Ruta del archivo CSV: ", ruta, sizeof(ruta));
+    }
+
+    resultado = marcas_modelos_importar_csv(db, ruta, &nuevas_m, &nuevos_mo, &omitidas);
+    if (resultado == BD_OK) {
+        printf("  [OK] Importacion completada: %d marcas nuevas, %d modelos nuevos, %d filas omitidas.\n",
+               nuevas_m, nuevos_mo, omitidas);
+    } else {
+        printf("  [Error] No se pudo importar '%s' (codigo %d).\n", ruta, resultado);
+    }
+}
+
 void marcas_modelos_menu_gestion(sqlite3 *db) {
     int opcion, id_marca, combustible;
     char filtro[MAX_STR];
+
+    if (db == NULL) {
+        return;
+    }
 
     do {
         printf("\n========================================\n");
@@ -1218,8 +1521,9 @@ void marcas_modelos_menu_gestion(sqlite3 *db) {
         printf("4. Buscar modelos por texto / combustible\n");
         printf("5. Agregar nueva marca\n");
         printf("6. Agregar nuevo modelo a una marca\n");
+        printf("7. Importar catalogo de carros (.csv)\n");
         printf("0. Volver\n");
-        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 6);
+        opcion = leer_entero_rango("Seleccione una opcion: ", 0, 7);
 
         if (opcion == 1) marca_listar_todas(db);
         if (opcion == 2) {
@@ -1228,12 +1532,12 @@ void marcas_modelos_menu_gestion(sqlite3 *db) {
             modelo_listar_por_marca(db, id_marca);
         }
         if (opcion == 3) {
-            leer_cadena_segura("Texto a buscar (marca o pais): ", filtro, sizeof(filtro));
+            leer_texto_tipo("Texto a buscar (marca o pais): ", filtro, sizeof(filtro), TIPO_LETRAS);
             marca_buscar(db, filtro);
         }
         if (opcion == 4) {
             if (leer_confirmacion("Filtrar por texto (marca, modelo o segmento)?")) {
-                leer_cadena_segura("Texto a buscar: ", filtro, sizeof(filtro));
+                leer_texto_tipo("Texto a buscar: ", filtro, sizeof(filtro), TIPO_ALFANUM);
             } else {
                 filtro[0] = '\0';
             }
@@ -1244,5 +1548,6 @@ void marcas_modelos_menu_gestion(sqlite3 *db) {
         }
         if (opcion == 5) flujo_agregar_marca(db);
         if (opcion == 6) flujo_agregar_modelo(db);
+        if (opcion == 7) flujo_importar_csv(db);
     } while (opcion != 0);
 }

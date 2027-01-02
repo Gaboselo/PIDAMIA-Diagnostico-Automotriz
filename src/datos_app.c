@@ -2,6 +2,7 @@
 #include "bd.h"
 #include "marcas_modelos.h"
 #include "vehiculos.h"
+#include "validaciones.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
@@ -143,6 +144,9 @@ int datos_inicializar(void) {
         return DATOS_ERR_PARAM;
     }
 
+    /* Importa el catalogo global de carros si el CSV esta presente junto al ejecutable */
+    marcas_modelos_importar_csv(db_app, RUTA_CATALOGO_CSV, NULL, NULL, NULL);
+
     id_cliente_demo_cache = buscar_id_usuario_por_login("cliente");
     id_mecanico_demo_cache = buscar_id_usuario_por_login("mecanico");
 
@@ -237,7 +241,7 @@ int datos_registrar_usuario(
     if (db_app == NULL || usuario == NULL || clave == NULL || nombre == NULL) {
         return DATOS_ERR_PARAM;
     }
-    if (usuario[0] == '\0' || clave[0] == '\0' || nombre[0] == '\0') {
+    if (!texto_valido(usuario, TIPO_TEXTO) || clave[0] == '\0' || !texto_valido(nombre, TIPO_LETRAS)) {
         return DATOS_ERR_PARAM;
     }
     if (rol != ROL_CLIENTE && rol != ROL_MECANICO) {
@@ -346,7 +350,7 @@ int datos_agregar_vehiculo(
     if (db_app == NULL || marca == NULL || modelo == NULL || placa == NULL) {
         return DATOS_ERR_PARAM;
     }
-    if (marca[0] == '\0' || modelo[0] == '\0' || id_dueno <= 0) {
+    if (!texto_valido(marca, TIPO_LETRAS) || !texto_valido(modelo, TIPO_ALFANUM) || id_dueno <= 0) {
         return DATOS_ERR_PARAM;
     }
     if (anio < 1950 || anio > 2030 || kilometraje < 0.0f || consumo <= 0.0f) {
@@ -360,7 +364,7 @@ int datos_agregar_vehiculo(
     }
 
     datos_normalizar_placa(placa, placa_normalizada);
-    if (placa_normalizada[0] == '\0') {
+    if (!texto_valido(placa_normalizada, TIPO_ALFANUM)) {
         return DATOS_ERR_PARAM;
     }
     if (vehiculo_existe_placa_activa(db_app, placa_normalizada)) {
@@ -565,6 +569,12 @@ int datos_guardar_diagnostico(
     if (sintomas == NULL || prob_fallas == NULL || recomendacion == NULL) {
         return DATOS_ERR_PARAM;
     }
+    if (falla_principal < 0 || falla_principal >= NUM_FALLAS ||
+        prob_principal < 0.0f || prob_principal > 1.0f ||
+        gravedad < 1 || gravedad > 4 ||
+        costo_min < 0.0f || costo_max < costo_min) {
+        return DATOS_ERR_PARAM;
+    }
 
     resultado = bd_guardar_diagnostico_completo(
         db_app,
@@ -764,4 +774,109 @@ const char *datos_nombre_estado(int estado) {
     if (estado == EST_EN_REVISION) return "En revision";
     if (estado == EST_REPARADO)    return "Reparado";
     return "Desconocido";
+}
+
+int datos_buscar_marcas(
+    const char *filtro,
+    int ids_salida[],
+    char nombres_salida[][MAX_TEXTO_CORTO],
+    int max_salida)
+{
+    static const char *SQL_BUSCAR =
+        "SELECT id_marca, nombre FROM marcas "
+        "WHERE activa = 1 AND nombre LIKE ? COLLATE NOCASE "
+        "ORDER BY nombre COLLATE NOCASE LIMIT ?;";
+    sqlite3_stmt *consulta = NULL;
+    char patron[MAX_TEXTO_CORTO + 4];
+    int cantidad = 0;
+
+    if (db_app == NULL || ids_salida == NULL || nombres_salida == NULL || max_salida <= 0) {
+        return 0;
+    }
+
+    if (filtro == NULL || filtro[0] == '\0') {
+        snprintf(patron, sizeof(patron), "%%");
+    } else {
+        snprintf(patron, sizeof(patron), "%%%s%%", filtro);
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_BUSCAR, -1, &consulta, NULL) != SQLITE_OK) {
+        return 0;
+    }
+
+    sqlite3_bind_text(consulta, 1, patron, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 2, max_salida);
+
+    while (cantidad < max_salida && sqlite3_step(consulta) == SQLITE_ROW) {
+        ids_salida[cantidad] = sqlite3_column_int(consulta, 0);
+        copiar_texto(
+            nombres_salida[cantidad],
+            (const char *)sqlite3_column_text(consulta, 1),
+            MAX_TEXTO_CORTO);
+        cantidad++;
+    }
+
+    sqlite3_finalize(consulta);
+    return cantidad;
+}
+
+int datos_buscar_modelos(
+    int id_marca,
+    const char *filtro,
+    char modelos_salida[][MAX_TEXTO_CORTO],
+    int anios_ini[],
+    int anios_fin[],
+    int transmisiones[],
+    float consumos[],
+    int max_salida)
+{
+    static const char *SQL_BUSCAR =
+        "SELECT nombre, anio_inicio, anio_fin, transmision_tipica, consumo_referencia "
+        "FROM modelos "
+        "WHERE activo = 1 AND id_marca = ? AND nombre LIKE ? COLLATE NOCASE "
+        "ORDER BY nombre COLLATE NOCASE LIMIT ?;";
+    sqlite3_stmt *consulta = NULL;
+    char patron[MAX_TEXTO_CORTO + 4];
+    int cantidad = 0;
+
+    if (db_app == NULL || id_marca <= 0 || modelos_salida == NULL || max_salida <= 0) {
+        return 0;
+    }
+
+    if (filtro == NULL || filtro[0] == '\0') {
+        snprintf(patron, sizeof(patron), "%%");
+    } else {
+        snprintf(patron, sizeof(patron), "%%%s%%", filtro);
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_BUSCAR, -1, &consulta, NULL) != SQLITE_OK) {
+        return 0;
+    }
+
+    sqlite3_bind_int(consulta, 1, id_marca);
+    sqlite3_bind_text(consulta, 2, patron, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 3, max_salida);
+
+    while (cantidad < max_salida && sqlite3_step(consulta) == SQLITE_ROW) {
+        copiar_texto(
+            modelos_salida[cantidad],
+            (const char *)sqlite3_column_text(consulta, 0),
+            MAX_TEXTO_CORTO);
+        if (anios_ini != NULL) {
+            anios_ini[cantidad] = sqlite3_column_int(consulta, 1);
+        }
+        if (anios_fin != NULL) {
+            anios_fin[cantidad] = sqlite3_column_int(consulta, 2);
+        }
+        if (transmisiones != NULL) {
+            transmisiones[cantidad] = transmision_bd_a_ui(sqlite3_column_int(consulta, 3));
+        }
+        if (consumos != NULL) {
+            consumos[cantidad] = (float)sqlite3_column_double(consulta, 4);
+        }
+        cantidad++;
+    }
+
+    sqlite3_finalize(consulta);
+    return cantidad;
 }

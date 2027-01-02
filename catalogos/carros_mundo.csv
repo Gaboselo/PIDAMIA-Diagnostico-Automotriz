@@ -1,0 +1,808 @@
+marca,pais,modelo,segmento,anio_inicio,anio_fin,combustible,transmision,consumo_kml
+Audi,Alemania,80,Sedan,1972,1996,1,1,11.5
+Audi,Alemania,90,Sedan,1984,1995,1,1,10.8
+Audi,Alemania,100,Sedan,1968,1994,1,2,10.2
+Audi,Alemania,200,Sedan,1979,1991,1,2,9.5
+Audi,Alemania,Quattro,Coupe,1980,1991,1,1,9.0
+Audi,Alemania,A1,Hatchback,2010,2026,1,2,16.5
+Audi,Alemania,A2,Hatchback,1999,2005,1,1,17.0
+Audi,Alemania,A3,Hatchback,1996,2026,1,2,15.0
+Audi,Alemania,A4,Sedan,1994,2026,1,2,13.8
+Audi,Alemania,A5,Coupe,2007,2026,1,2,13.2
+Audi,Alemania,A6,Sedan,1994,2026,1,2,12.2
+Audi,Alemania,A7,Sedan,2010,2026,1,2,11.5
+Audi,Alemania,A8,Sedan,1994,2026,1,2,9.8
+Audi,Alemania,Q2,SUV,2016,2026,1,2,15.2
+Audi,Alemania,Q3,SUV,2011,2026,1,2,13.5
+Audi,Alemania,Q4 e-tron,SUV,2021,2026,4,2,34.0
+Audi,Alemania,Q5,SUV,2008,2026,1,2,12.0
+Audi,Alemania,Q7,SUV,2005,2026,1,2,9.5
+Audi,Alemania,Q8,SUV,2018,2026,1,2,9.2
+Audi,Alemania,Q8 e-tron,SUV,2022,2026,4,2,30.0
+Audi,Alemania,TT,Deportivo,1998,2023,1,2,12.5
+Audi,Alemania,R8,Deportivo,2006,2024,1,2,7.2
+Audi,Alemania,S3,Hatchback,1999,2026,1,2,11.8
+Audi,Alemania,S4,Sedan,1997,2026,1,2,10.5
+Audi,Alemania,S5,Coupe,2007,2026,1,2,10.2
+Audi,Alemania,S6,Sedan,1994,2026,1,2,9.5
+Audi,Alemania,S8,Sedan,1996,2026,1,2,8.2
+Audi,Alemania,RS3,Hatchback,2011,2026,1,2,10.5
+Audi,Alemania,RS4,Wagon,1999,2026,1,2,9.8
+Audi,Alemania,RS5,Coupe,2010,2026,1,2,9.5
+Audi,Alemania,RS6,Wagon,2002,2026,1,2,8.2
+Audi,Alemania,RS7,Sedan,2013,2026,1,2,8.2
+Audi,Alemania,RS Q8,SUV,2020,2026,1,2,7.8
+Audi,Alemania,e-tron GT,Deportivo,2021,2026,4,2,31.0
+Audi,Alemania,Allroad,Wagon,1999,2026,1,2,11.5
+Ford,Estados Unidos,Fairlane,Sedan,1955,1970,1,2,6.5
+Ford,Estados Unidos,Falcon,Sedan,1960,1970,1,1,8.5
+Ford,Estados Unidos,Mustang,Deportivo,1964,2026,1,2,9.5
+Ford,Estados Unidos,Maverick,Pickup,1970,2026,3,2,15.5
+Ford,Estados Unidos,Granada,Sedan,1975,1982,1,2,8.0
+Ford,Estados Unidos,Escort,Sedan,1980,2003,1,1,13.0
+Ford,Estados Unidos,Sierra,Sedan,1982,1993,1,1,11.2
+Ford,Estados Unidos,Taurus,Sedan,1986,2019,1,2,10.2
+Ford,Estados Unidos,Festiva,Hatchback,1988,1997,1,1,16.0
+Ford,Estados Unidos,Probe,Coupe,1989,1997,1,1,11.8
+Ford,Estados Unidos,Crown Victoria,Sedan,1992,2011,1,2,8.2
+Ford,Estados Unidos,Mondeo,Sedan,1993,2022,1,2,12.5
+Ford,Estados Unidos,Laser,Sedan,1995,2002,1,1,13.2
+Ford,Estados Unidos,Fiesta,Hatchback,1997,2023,1,1,14.2
+Ford,Estados Unidos,Focus,Sedan,1998,2025,1,2,13.0
+Ford,Estados Unidos,Ka,Hatchback,1996,2021,1,1,15.5
+Ford,Estados Unidos,EcoSport,SUV,2003,2022,1,1,12.2
+Ford,Estados Unidos,Escape,SUV,2000,2026,1,2,12.5
+Ford,Estados Unidos,Edge,SUV,2006,2025,1,2,10.2
+Ford,Estados Unidos,Explorer,SUV,1990,2026,1,2,8.5
+Ford,Estados Unidos,Expedition,SUV,1997,2026,1,2,7.2
+Ford,Estados Unidos,Bronco,Todoterreno,1966,2026,1,2,8.5
+Ford,Estados Unidos,Bronco Sport,SUV,2021,2026,1,2,11.5
+Ford,Estados Unidos,Fusion,Sedan,2006,2020,1,2,12.0
+Ford,Estados Unidos,Ranger,Pickup,1983,2026,2,1,10.8
+Ford,Estados Unidos,F-150,Pickup,1975,2026,1,2,7.8
+Ford,Estados Unidos,Territory,SUV,2020,2026,1,2,12.5
+Ford,Estados Unidos,Puma,SUV,2019,2026,1,2,15.5
+Ford,Estados Unidos,Kuga,SUV,2008,2026,3,2,16.0
+Ford,Estados Unidos,Mustang Mach-E,SUV,2021,2026,4,2,34.0
+Ford,Estados Unidos,GT,Deportivo,2005,2022,1,2,6.5
+Ford,Estados Unidos,Thunderbird,Coupe,1955,2005,1,2,8.0
+Toyota,Japon,Corolla,Sedan,1966,2026,1,2,14.8
+Toyota,Japon,Corolla Cross,SUV,2020,2026,3,2,18.5
+Toyota,Japon,Yaris,Hatchback,1999,2026,1,2,16.2
+Toyota,Japon,Camry,Sedan,1982,2026,1,2,12.5
+Toyota,Japon,Prius,Hatchback,1997,2026,3,2,23.0
+Toyota,Japon,Celica,Coupe,1970,2006,1,1,12.5
+Toyota,Japon,Supra,Deportivo,1978,2026,1,2,10.0
+Toyota,Japon,GR86,Deportivo,2012,2026,1,1,11.5
+Toyota,Japon,Starlet,Hatchback,1973,1999,1,1,16.5
+Toyota,Japon,Tercel,Sedan,1978,1999,1,1,15.5
+Toyota,Japon,Corona,Sedan,1957,2001,1,1,12.0
+Toyota,Japon,Crown,Sedan,1955,2026,3,2,16.0
+Toyota,Japon,Avalon,Sedan,1994,2022,1,2,11.2
+Toyota,Japon,Etios,Sedan,2010,2023,1,1,15.5
+Toyota,Japon,Agya,Hatchback,2013,2026,1,2,18.0
+Toyota,Japon,Raize,SUV,2019,2026,1,2,16.5
+Toyota,Japon,Rush,SUV,2006,2026,1,2,13.0
+Toyota,Japon,C-HR,SUV,2016,2026,3,2,19.5
+Toyota,Japon,Rav4,SUV,1994,2026,3,2,17.5
+Toyota,Japon,Highlander,SUV,2000,2026,3,2,14.5
+Toyota,Japon,Fortuner,SUV,2005,2026,1,2,8.8
+Toyota,Japon,4Runner,SUV,1984,2026,1,2,8.0
+Toyota,Japon,Sequoia,SUV,2000,2026,3,2,9.0
+Toyota,Japon,Land Cruiser,Todoterreno,1951,2026,1,1,6.8
+Toyota,Japon,Prado,SUV,1990,2026,1,2,8.0
+Toyota,Japon,Meru,Todoterreno,2005,2009,1,1,8.5
+Toyota,Japon,FJ Cruiser,Todoterreno,2006,2022,1,2,7.8
+Toyota,Japon,Hilux,Pickup,1968,2026,2,1,10.5
+Toyota,Japon,Tacoma,Pickup,1995,2026,1,2,9.2
+Toyota,Japon,Tundra,Pickup,1999,2026,1,2,7.5
+Toyota,Japon,Sienna,Minivan,1997,2026,3,2,14.8
+Toyota,Japon,bZ4X,SUV,2022,2026,4,2,33.0
+Chevrolet,Estados Unidos,Bel Air,Sedan,1950,1975,1,2,6.5
+Chevrolet,Estados Unidos,Impala,Sedan,1958,2020,1,2,9.5
+Chevrolet,Estados Unidos,Camaro,Deportivo,1966,2024,1,2,9.0
+Chevrolet,Estados Unidos,Corvette,Deportivo,1953,2026,1,2,8.2
+Chevrolet,Estados Unidos,Chevelle,Coupe,1964,1977,1,2,6.8
+Chevrolet,Estados Unidos,Nova,Sedan,1962,1988,1,2,8.0
+Chevrolet,Estados Unidos,Malibu,Sedan,1964,2025,1,2,11.5
+Chevrolet,Estados Unidos,Cavalier,Sedan,1982,2005,1,2,12.2
+Chevrolet,Estados Unidos,Corsa,Hatchback,1994,2012,1,1,14.0
+Chevrolet,Estados Unidos,Astra,Hatchback,1998,2011,1,2,12.5
+Chevrolet,Estados Unidos,Aveo,Sedan,2002,2026,1,1,14.0
+Chevrolet,Estados Unidos,Optra,Sedan,2004,2012,1,2,11.5
+Chevrolet,Estados Unidos,Spark,Hatchback,2005,2022,1,1,16.8
+Chevrolet,Estados Unidos,Sonic,Hatchback,2011,2020,1,2,13.5
+Chevrolet,Estados Unidos,Cruze,Sedan,2008,2023,1,2,13.2
+Chevrolet,Estados Unidos,Onix,Sedan,2012,2026,1,2,16.2
+Chevrolet,Estados Unidos,Sail,Sedan,2010,2026,1,1,15.5
+Chevrolet,Estados Unidos,Tracker,SUV,1998,2026,1,2,14.0
+Chevrolet,Estados Unidos,Groove,SUV,2020,2026,1,2,14.5
+Chevrolet,Estados Unidos,Captiva,SUV,2006,2026,1,2,11.5
+Chevrolet,Estados Unidos,Equinox,SUV,2004,2026,1,2,12.0
+Chevrolet,Estados Unidos,Blazer,SUV,1969,2026,1,2,9.2
+Chevrolet,Estados Unidos,TrailBlazer,SUV,2001,2026,1,2,8.5
+Chevrolet,Estados Unidos,Traverse,SUV,2008,2026,1,2,9.0
+Chevrolet,Estados Unidos,Tahoe,SUV,1995,2026,1,2,7.0
+Chevrolet,Estados Unidos,Suburban,SUV,1950,2026,1,2,6.8
+Chevrolet,Estados Unidos,Silverado,Pickup,1998,2026,1,2,7.2
+Chevrolet,Estados Unidos,Colorado,Pickup,2004,2026,1,2,9.5
+Chevrolet,Estados Unidos,Montana,Pickup,2003,2026,1,2,13.5
+Chevrolet,Estados Unidos,Bolt EV,Hatchback,2017,2026,4,2,36.0
+BMW,Alemania,2002,Coupe,1968,1976,1,1,10.5
+BMW,Alemania,Serie 1,Hatchback,2004,2026,1,2,14.5
+BMW,Alemania,Serie 2,Coupe,2014,2026,1,2,13.5
+BMW,Alemania,Serie 3,Sedan,1975,2026,1,2,12.5
+BMW,Alemania,Serie 4,Coupe,2013,2026,1,2,12.2
+BMW,Alemania,Serie 5,Sedan,1972,2026,1,2,11.2
+BMW,Alemania,Serie 6,Coupe,1976,2018,1,2,9.8
+BMW,Alemania,Serie 7,Sedan,1977,2026,1,2,9.2
+BMW,Alemania,Serie 8,Coupe,1989,2026,1,2,8.8
+BMW,Alemania,M2,Deportivo,2015,2026,1,2,9.5
+BMW,Alemania,M3,Deportivo,1986,2026,1,2,9.2
+BMW,Alemania,M4,Deportivo,2014,2026,1,2,9.2
+BMW,Alemania,M5,Deportivo,1984,2026,1,2,8.0
+BMW,Alemania,X1,SUV,2009,2026,1,2,13.0
+BMW,Alemania,X2,SUV,2018,2026,1,2,13.0
+BMW,Alemania,X3,SUV,2003,2026,1,2,11.5
+BMW,Alemania,X4,SUV,2014,2026,1,2,11.0
+BMW,Alemania,X5,SUV,1999,2026,1,2,9.5
+BMW,Alemania,X6,SUV,2008,2026,1,2,9.0
+BMW,Alemania,X7,SUV,2018,2026,1,2,8.2
+BMW,Alemania,Z3,Convertible,1995,2002,1,1,11.2
+BMW,Alemania,Z4,Convertible,2002,2026,1,2,11.5
+BMW,Alemania,i3,Hatchback,2013,2022,4,2,36.0
+BMW,Alemania,i4,Sedan,2021,2026,4,2,34.0
+BMW,Alemania,iX,SUV,2021,2026,4,2,30.0
+Mercedes-Benz,Alemania,190E,Sedan,1982,1993,1,1,11.2
+Mercedes-Benz,Alemania,300SL,Deportivo,1954,1963,1,1,7.5
+Mercedes-Benz,Alemania,Clase A,Hatchback,1997,2026,1,2,15.0
+Mercedes-Benz,Alemania,Clase B,Minivan,2005,2026,1,2,14.5
+Mercedes-Benz,Alemania,Clase C,Sedan,1993,2026,1,2,12.5
+Mercedes-Benz,Alemania,CLA,Sedan,2013,2026,1,2,14.0
+Mercedes-Benz,Alemania,CLS,Sedan,2004,2023,1,2,10.5
+Mercedes-Benz,Alemania,Clase E,Sedan,1953,2026,1,2,11.2
+Mercedes-Benz,Alemania,Clase S,Sedan,1972,2026,1,2,9.0
+Mercedes-Benz,Alemania,GLA,SUV,2013,2026,1,2,13.5
+Mercedes-Benz,Alemania,GLB,SUV,2019,2026,1,2,12.5
+Mercedes-Benz,Alemania,GLC,SUV,2015,2026,1,2,11.5
+Mercedes-Benz,Alemania,GLE,SUV,1997,2026,1,2,9.5
+Mercedes-Benz,Alemania,GLS,SUV,2006,2026,1,2,8.2
+Mercedes-Benz,Alemania,Clase G,Todoterreno,1979,2026,1,2,6.8
+Mercedes-Benz,Alemania,SL,Convertible,1954,2026,1,2,8.8
+Mercedes-Benz,Alemania,SLK,Convertible,1996,2020,1,2,11.5
+Mercedes-Benz,Alemania,AMG GT,Deportivo,2014,2026,1,2,7.8
+Mercedes-Benz,Alemania,EQA,SUV,2021,2026,4,2,33.0
+Mercedes-Benz,Alemania,EQE,Sedan,2022,2026,4,2,32.0
+Mercedes-Benz,Alemania,EQS,Sedan,2021,2026,4,2,30.0
+Volkswagen,Alemania,Escarabajo,Hatchback,1950,2019,1,1,13.5
+Volkswagen,Alemania,Gol,Hatchback,1980,2023,1,1,14.5
+Volkswagen,Alemania,Fox,Hatchback,2003,2021,1,1,14.0
+Volkswagen,Alemania,SpaceFox,Wagon,2006,2019,1,1,13.5
+Volkswagen,Alemania,Up,Hatchback,2011,2023,1,1,18.0
+Volkswagen,Alemania,Polo,Hatchback,1975,2026,1,1,15.5
+Volkswagen,Alemania,Virtus,Sedan,2018,2026,1,2,15.0
+Volkswagen,Alemania,Golf,Hatchback,1974,2026,1,2,14.0
+Volkswagen,Alemania,Jetta,Sedan,1979,2026,1,2,13.8
+Volkswagen,Alemania,Bora,Sedan,1998,2015,1,2,12.5
+Volkswagen,Alemania,Passat,Sedan,1973,2026,1,2,12.8
+Volkswagen,Alemania,Arteon,Sedan,2017,2025,1,2,12.0
+Volkswagen,Alemania,Scirocco,Coupe,1974,2017,1,1,13.0
+Volkswagen,Alemania,Nivus,SUV,2020,2026,1,2,15.0
+Volkswagen,Alemania,T-Cross,SUV,2019,2026,1,2,14.8
+Volkswagen,Alemania,Taos,SUV,2020,2026,1,2,13.5
+Volkswagen,Alemania,Tiguan,SUV,2007,2026,1,2,11.8
+Volkswagen,Alemania,Touareg,SUV,2002,2026,1,2,9.2
+Volkswagen,Alemania,Atlas,SUV,2017,2026,1,2,9.0
+Volkswagen,Alemania,Amarok,Pickup,2010,2026,2,2,10.8
+Volkswagen,Alemania,Saveiro,Pickup,1982,2026,1,1,13.8
+Volkswagen,Alemania,ID.3,Hatchback,2019,2026,4,2,36.0
+Volkswagen,Alemania,ID.4,SUV,2020,2026,4,2,34.0
+Honda,Japon,Civic,Sedan,1972,2026,1,2,14.8
+Honda,Japon,Accord,Sedan,1976,2026,1,2,13.0
+Honda,Japon,City,Sedan,1981,2026,1,2,16.0
+Honda,Japon,Fit,Hatchback,2001,2026,1,2,16.8
+Honda,Japon,Prelude,Coupe,1978,2001,1,1,12.0
+Honda,Japon,S2000,Convertible,1999,2009,1,1,10.5
+Honda,Japon,NSX,Deportivo,1990,2022,3,2,9.5
+Honda,Japon,CR-Z,Coupe,2010,2016,3,1,18.0
+Honda,Japon,HR-V,SUV,1998,2026,1,2,14.2
+Honda,Japon,CR-V,SUV,1995,2026,1,2,12.5
+Honda,Japon,WR-V,SUV,2017,2026,1,2,15.5
+Honda,Japon,Passport,SUV,1993,2026,1,2,9.5
+Honda,Japon,Pilot,SUV,2002,2026,1,2,9.2
+Honda,Japon,Odyssey,Minivan,1994,2026,1,2,9.8
+Honda,Japon,Ridgeline,Pickup,2005,2026,1,2,9.2
+Honda,Japon,Insight,Sedan,1999,2022,3,2,21.5
+Nissan,Japon,Sentra,Sedan,1982,2026,1,2,14.5
+Nissan,Japon,Versa,Sedan,2006,2026,1,1,16.0
+Nissan,Japon,March,Hatchback,1982,2026,1,1,17.0
+Nissan,Japon,Tiida,Hatchback,2004,2018,1,1,14.0
+Nissan,Japon,Almera,Sedan,1995,2026,1,2,15.2
+Nissan,Japon,Altima,Sedan,1992,2026,1,2,12.8
+Nissan,Japon,Maxima,Sedan,1981,2023,1,2,10.5
+Nissan,Japon,Skyline,Coupe,1957,2026,1,2,10.0
+Nissan,Japon,GT-R,Deportivo,2007,2025,1,2,7.5
+Nissan,Japon,350Z,Deportivo,2002,2009,1,1,9.5
+Nissan,Japon,370Z,Deportivo,2009,2020,1,1,9.5
+Nissan,Japon,Z,Deportivo,2022,2026,1,2,9.8
+Nissan,Japon,Silvia,Coupe,1965,2002,1,1,11.0
+Nissan,Japon,Juke,SUV,2010,2026,1,2,14.5
+Nissan,Japon,Kicks,SUV,2016,2026,1,2,15.2
+Nissan,Japon,Qashqai,SUV,2006,2026,1,2,13.5
+Nissan,Japon,X-Trail,SUV,2000,2026,1,2,12.0
+Nissan,Japon,Murano,SUV,2002,2026,1,2,10.0
+Nissan,Japon,Pathfinder,SUV,1985,2026,1,2,8.8
+Nissan,Japon,Armada,SUV,2003,2026,1,2,6.8
+Nissan,Japon,Patrol,Todoterreno,1951,2026,1,2,6.8
+Nissan,Japon,Frontier,Pickup,1997,2026,2,1,10.6
+Nissan,Japon,Titan,Pickup,2003,2024,1,2,7.2
+Nissan,Japon,Leaf,Hatchback,2010,2026,4,2,36.0
+Nissan,Japon,Ariya,SUV,2021,2026,4,2,33.0
+Hyundai,Corea del Sur,Excel,Sedan,1985,1994,1,1,13.5
+Hyundai,Corea del Sur,Atos,Hatchback,1997,2014,1,1,17.5
+Hyundai,Corea del Sur,Grand i10,Hatchback,2007,2026,1,1,17.2
+Hyundai,Corea del Sur,i20,Hatchback,2008,2026,1,1,16.0
+Hyundai,Corea del Sur,i30,Hatchback,2007,2026,1,2,14.5
+Hyundai,Corea del Sur,Getz,Hatchback,2002,2012,1,1,14.5
+Hyundai,Corea del Sur,Accent,Sedan,1994,2026,1,1,15.0
+Hyundai,Corea del Sur,Elantra,Sedan,1990,2026,1,2,14.0
+Hyundai,Corea del Sur,Sonata,Sedan,1985,2026,1,2,12.2
+Hyundai,Corea del Sur,Azera,Sedan,1986,2026,1,2,10.5
+Hyundai,Corea del Sur,Veloster,Coupe,2011,2022,1,2,13.5
+Hyundai,Corea del Sur,Tiburon,Coupe,1996,2008,1,1,11.5
+Hyundai,Corea del Sur,Venue,SUV,2019,2026,1,2,15.0
+Hyundai,Corea del Sur,Creta,SUV,2014,2026,1,2,13.8
+Hyundai,Corea del Sur,Kona,SUV,2017,2026,1,2,14.5
+Hyundai,Corea del Sur,Tucson,SUV,2004,2026,1,2,12.0
+Hyundai,Corea del Sur,Santa Fe,SUV,2000,2026,1,2,10.5
+Hyundai,Corea del Sur,Palisade,SUV,2018,2026,1,2,9.0
+Hyundai,Corea del Sur,Santa Cruz,Pickup,2021,2026,1,2,10.5
+Hyundai,Corea del Sur,Ioniq 5,SUV,2021,2026,4,2,35.0
+Hyundai,Corea del Sur,Ioniq 6,Sedan,2022,2026,4,2,37.0
+Kia,Corea del Sur,Picanto,Hatchback,2004,2026,1,1,17.5
+Kia,Corea del Sur,Rio,Sedan,1999,2026,1,1,15.2
+Kia,Corea del Sur,Soluto,Sedan,2018,2026,1,1,16.0
+Kia,Corea del Sur,K3,Sedan,2023,2026,1,2,15.0
+Kia,Corea del Sur,Cerato,Sedan,2003,2026,1,2,14.0
+Kia,Corea del Sur,Optima,Sedan,2000,2020,1,2,12.2
+Kia,Corea del Sur,K5,Sedan,2020,2026,1,2,12.8
+Kia,Corea del Sur,Stinger,Sedan,2017,2023,1,2,9.5
+Kia,Corea del Sur,Soul,Hatchback,2008,2025,1,2,13.5
+Kia,Corea del Sur,Sonet,SUV,2020,2026,1,2,15.2
+Kia,Corea del Sur,Seltos,SUV,2019,2026,1,2,14.0
+Kia,Corea del Sur,Niro,SUV,2016,2026,3,2,21.0
+Kia,Corea del Sur,Sportage,SUV,1993,2026,1,2,11.8
+Kia,Corea del Sur,Sorento,SUV,2002,2026,1,2,10.5
+Kia,Corea del Sur,Telluride,SUV,2019,2026,1,2,9.0
+Kia,Corea del Sur,Carnival,Minivan,1998,2026,1,2,9.5
+Kia,Corea del Sur,EV6,SUV,2021,2026,4,2,35.0
+Kia,Corea del Sur,EV9,SUV,2023,2026,4,2,28.0
+Mazda,Japon,323,Sedan,1977,2003,1,1,13.8
+Mazda,Japon,626,Sedan,1978,2002,1,2,11.8
+Mazda,Japon,Allegro,Sedan,1995,2007,1,1,13.5
+Mazda,Japon,Mazda 2,Hatchback,2002,2026,1,2,16.2
+Mazda,Japon,Mazda 3,Sedan,2003,2026,1,2,14.0
+Mazda,Japon,Mazda 6,Sedan,2002,2024,1,2,12.2
+Mazda,Japon,MX-5 Miata,Convertible,1989,2026,1,1,13.5
+Mazda,Japon,RX-7,Deportivo,1978,2002,1,1,8.5
+Mazda,Japon,RX-8,Deportivo,2003,2012,1,1,8.2
+Mazda,Japon,CX-3,SUV,2015,2026,1,2,14.5
+Mazda,Japon,CX-30,SUV,2019,2026,1,2,13.5
+Mazda,Japon,CX-5,SUV,2012,2026,1,2,12.5
+Mazda,Japon,CX-50,SUV,2022,2026,1,2,11.8
+Mazda,Japon,CX-7,SUV,2006,2012,1,2,9.5
+Mazda,Japon,CX-9,SUV,2006,2023,1,2,9.2
+Mazda,Japon,CX-90,SUV,2023,2026,3,2,12.0
+Mazda,Japon,BT-50,Pickup,2006,2026,2,1,10.6
+Mitsubishi,Japon,Mirage,Hatchback,1978,2025,1,2,18.0
+Mitsubishi,Japon,Lancer,Sedan,1973,2017,1,2,13.0
+Mitsubishi,Japon,Lancer Evolution,Deportivo,1992,2016,1,1,9.0
+Mitsubishi,Japon,Signo,Sedan,2001,2010,1,1,14.5
+Mitsubishi,Japon,Galant,Sedan,1969,2012,1,2,11.0
+Mitsubishi,Japon,Eclipse,Coupe,1989,2011,1,1,11.0
+Mitsubishi,Japon,3000GT,Deportivo,1990,2000,1,1,8.5
+Mitsubishi,Japon,ASX,SUV,2010,2025,1,2,12.8
+Mitsubishi,Japon,Eclipse Cross,SUV,2017,2026,1,2,12.5
+Mitsubishi,Japon,Outlander,SUV,2001,2026,1,2,11.8
+Mitsubishi,Japon,Xpander,Minivan,2017,2026,1,2,14.0
+Mitsubishi,Japon,Montero,Todoterreno,1982,2021,1,2,7.5
+Mitsubishi,Japon,Montero Sport,SUV,1996,2026,2,2,10.2
+Mitsubishi,Japon,L200,Pickup,1978,2026,2,1,10.8
+Subaru,Japon,Impreza,Sedan,1992,2026,1,2,13.2
+Subaru,Japon,WRX,Deportivo,1992,2026,1,1,10.0
+Subaru,Japon,Legacy,Sedan,1989,2025,1,2,12.0
+Subaru,Japon,Outback,Wagon,1994,2026,1,2,11.8
+Subaru,Japon,Crosstrek,SUV,2012,2026,1,2,13.5
+Subaru,Japon,Forester,SUV,1997,2026,1,2,12.2
+Subaru,Japon,Ascent,SUV,2018,2026,1,2,9.2
+Subaru,Japon,BRZ,Deportivo,2012,2026,1,1,11.5
+Subaru,Japon,Solterra,SUV,2022,2026,4,2,32.0
+Suzuki,Japon,Alto,Hatchback,1979,2026,1,1,19.0
+Suzuki,Japon,Celerio,Hatchback,2008,2026,1,1,19.5
+Suzuki,Japon,Ignis,Hatchback,2000,2026,1,1,18.0
+Suzuki,Japon,Swift,Hatchback,1983,2026,1,1,17.2
+Suzuki,Japon,Baleno,Hatchback,1995,2026,1,2,16.5
+Suzuki,Japon,Dzire,Sedan,2008,2026,1,1,17.5
+Suzuki,Japon,Ciaz,Sedan,2014,2025,1,2,16.5
+Suzuki,Japon,SX4,Hatchback,2006,2014,1,1,13.5
+Suzuki,Japon,S-Cross,SUV,2013,2026,1,2,15.0
+Suzuki,Japon,Vitara,SUV,1988,2026,1,2,14.5
+Suzuki,Japon,Grand Vitara,SUV,1998,2026,1,2,12.0
+Suzuki,Japon,Jimny,Todoterreno,1970,2026,1,1,13.5
+Suzuki,Japon,Ertiga,Minivan,2012,2026,1,2,15.5
+Suzuki,Japon,Fronx,SUV,2023,2026,3,2,17.5
+Daihatsu,Japon,Charade,Hatchback,1977,2000,1,1,16.5
+Daihatsu,Japon,Cuore,Hatchback,1980,2012,1,1,18.5
+Daihatsu,Japon,Sirion,Hatchback,1998,2015,1,1,16.0
+Daihatsu,Japon,Terios,SUV,1997,2026,1,1,12.5
+Daihatsu,Japon,Bego,SUV,2006,2016,1,2,12.2
+Daihatsu,Japon,Rocky,SUV,1984,2026,1,2,15.5
+Isuzu,Japon,Trooper,Todoterreno,1981,2002,1,2,8.0
+Isuzu,Japon,Rodeo,SUV,1989,2004,1,2,9.0
+Isuzu,Japon,MU-X,SUV,2013,2026,2,2,11.5
+Isuzu,Japon,D-Max,Pickup,2002,2026,2,1,11.2
+Lexus,Japon,CT,Hatchback,2011,2022,3,2,19.0
+Lexus,Japon,IS,Sedan,1998,2026,1,2,11.2
+Lexus,Japon,ES,Sedan,1989,2026,3,2,16.5
+Lexus,Japon,GS,Sedan,1991,2020,1,2,10.5
+Lexus,Japon,LS,Sedan,1989,2026,1,2,9.0
+Lexus,Japon,RC,Coupe,2014,2026,1,2,10.0
+Lexus,Japon,LC,Deportivo,2017,2026,1,2,8.5
+Lexus,Japon,LFA,Deportivo,2010,2012,1,2,6.0
+Lexus,Japon,UX,SUV,2018,2026,3,2,17.5
+Lexus,Japon,NX,SUV,2014,2026,3,2,16.0
+Lexus,Japon,RX,SUV,1998,2026,3,2,14.5
+Lexus,Japon,GX,SUV,2002,2026,1,2,7.8
+Lexus,Japon,LX,SUV,1995,2026,1,2,7.0
+Lexus,Japon,RZ,SUV,2023,2026,4,2,31.0
+Acura,Japon,Integra,Sedan,1986,2026,1,2,13.5
+Acura,Japon,ILX,Sedan,2012,2022,1,2,12.5
+Acura,Japon,TL,Sedan,1995,2014,1,2,10.8
+Acura,Japon,TLX,Sedan,2014,2026,1,2,11.0
+Acura,Japon,TSX,Sedan,2003,2014,1,2,11.5
+Acura,Japon,RLX,Sedan,2013,2020,1,2,10.0
+Acura,Japon,RSX,Coupe,2001,2006,1,1,12.0
+Acura,Japon,RDX,SUV,2006,2026,1,2,10.5
+Acura,Japon,MDX,SUV,2000,2026,1,2,9.2
+Acura,Japon,ZDX,SUV,2009,2026,4,2,30.0
+Infiniti,Japon,G35,Sedan,2002,2008,1,2,9.5
+Infiniti,Japon,G37,Sedan,2008,2013,1,2,9.5
+Infiniti,Japon,Q50,Sedan,2013,2024,1,2,10.5
+Infiniti,Japon,Q60,Coupe,2013,2022,1,2,10.0
+Infiniti,Japon,Q70,Sedan,2010,2019,1,2,9.2
+Infiniti,Japon,FX35,SUV,2003,2012,1,2,8.5
+Infiniti,Japon,QX50,SUV,2013,2026,1,2,11.0
+Infiniti,Japon,QX55,SUV,2021,2026,1,2,10.8
+Infiniti,Japon,QX60,SUV,2012,2026,1,2,9.5
+Infiniti,Japon,QX80,SUV,2010,2026,1,2,6.8
+Jeep,Estados Unidos,CJ,Todoterreno,1950,1986,1,1,7.0
+Jeep,Estados Unidos,Wrangler,Todoterreno,1986,2026,1,2,8.2
+Jeep,Estados Unidos,Cherokee,SUV,1974,2023,1,2,9.0
+Jeep,Estados Unidos,Grand Cherokee,SUV,1992,2026,1,2,8.0
+Jeep,Estados Unidos,Wagoneer,SUV,1962,2026,1,2,7.2
+Jeep,Estados Unidos,Liberty,SUV,2001,2012,1,2,8.8
+Jeep,Estados Unidos,Patriot,SUV,2006,2017,1,2,10.5
+Jeep,Estados Unidos,Compass,SUV,2006,2026,1,2,11.5
+Jeep,Estados Unidos,Renegade,SUV,2014,2026,1,2,12.5
+Jeep,Estados Unidos,Commander,SUV,2005,2026,1,2,11.0
+Jeep,Estados Unidos,Gladiator,Pickup,2019,2026,1,2,8.0
+Jeep,Estados Unidos,Avenger,SUV,2023,2026,4,2,35.0
+Dodge,Estados Unidos,Dart,Sedan,1960,2016,1,2,11.5
+Dodge,Estados Unidos,Charger,Sedan,1966,2026,1,2,8.5
+Dodge,Estados Unidos,Challenger,Deportivo,1970,2023,1,2,8.2
+Dodge,Estados Unidos,Viper,Deportivo,1991,2017,1,1,6.0
+Dodge,Estados Unidos,Neon,Sedan,1994,2020,1,2,12.8
+Dodge,Estados Unidos,Stratus,Sedan,1995,2006,1,2,11.0
+Dodge,Estados Unidos,Avenger,Sedan,1995,2014,1,2,11.0
+Dodge,Estados Unidos,Caliber,Hatchback,2006,2012,1,2,11.5
+Dodge,Estados Unidos,Forza,Sedan,2013,2016,1,1,14.5
+Dodge,Estados Unidos,Attitude,Sedan,2006,2026,1,2,16.0
+Dodge,Estados Unidos,Hornet,SUV,2023,2026,1,2,11.5
+Dodge,Estados Unidos,Nitro,SUV,2006,2011,1,2,8.5
+Dodge,Estados Unidos,Journey,SUV,2008,2026,1,2,10.5
+Dodge,Estados Unidos,Durango,SUV,1997,2026,1,2,7.8
+Dodge,Estados Unidos,Caravan,Minivan,1984,2020,1,2,9.2
+Dodge,Estados Unidos,Dakota,Pickup,1987,2011,1,2,8.2
+Dodge,Estados Unidos,Ram 1500,Pickup,1981,2010,1,2,7.2
+RAM,Estados Unidos,700,Pickup,2014,2026,1,1,14.0
+RAM,Estados Unidos,1000,Pickup,2018,2026,1,2,11.5
+RAM,Estados Unidos,1200,Pickup,2024,2026,1,2,10.5
+RAM,Estados Unidos,1500,Pickup,2010,2026,1,2,7.8
+RAM,Estados Unidos,Rampage,Pickup,2023,2026,1,2,10.5
+Chrysler,Estados Unidos,300,Sedan,1955,2023,1,2,8.8
+Chrysler,Estados Unidos,Sebring,Sedan,1995,2010,1,2,10.8
+Chrysler,Estados Unidos,200,Sedan,2010,2017,1,2,11.5
+Chrysler,Estados Unidos,PT Cruiser,Hatchback,2000,2010,1,2,10.2
+Chrysler,Estados Unidos,Crossfire,Coupe,2003,2008,1,2,9.5
+Chrysler,Estados Unidos,Town and Country,Minivan,1989,2016,1,2,8.8
+Chrysler,Estados Unidos,Pacifica,Minivan,2003,2026,3,2,13.5
+Cadillac,Estados Unidos,DeVille,Sedan,1950,2005,1,2,7.8
+Cadillac,Estados Unidos,Eldorado,Coupe,1953,2002,1,2,7.5
+Cadillac,Estados Unidos,ATS,Sedan,2012,2019,1,2,11.0
+Cadillac,Estados Unidos,CTS,Sedan,2002,2019,1,2,10.0
+Cadillac,Estados Unidos,CT4,Sedan,2019,2026,1,2,11.5
+Cadillac,Estados Unidos,CT5,Sedan,2019,2026,1,2,10.5
+Cadillac,Estados Unidos,XT4,SUV,2018,2026,1,2,11.5
+Cadillac,Estados Unidos,XT5,SUV,2016,2026,1,2,10.2
+Cadillac,Estados Unidos,XT6,SUV,2019,2026,1,2,9.2
+Cadillac,Estados Unidos,Escalade,SUV,1998,2026,1,2,6.8
+Cadillac,Estados Unidos,Lyriq,SUV,2022,2026,4,2,31.0
+Buick,Estados Unidos,Century,Sedan,1954,2005,1,2,9.2
+Buick,Estados Unidos,Regal,Sedan,1973,2020,1,2,10.5
+Buick,Estados Unidos,LaCrosse,Sedan,2004,2019,1,2,10.2
+Buick,Estados Unidos,Verano,Sedan,2011,2017,1,2,11.5
+Buick,Estados Unidos,Encore,SUV,2012,2026,1,2,12.8
+Buick,Estados Unidos,Envision,SUV,2014,2026,1,2,11.2
+Buick,Estados Unidos,Enclave,SUV,2007,2026,1,2,9.0
+GMC,Estados Unidos,Terrain,SUV,2009,2026,1,2,11.8
+GMC,Estados Unidos,Acadia,SUV,2006,2026,1,2,9.5
+GMC,Estados Unidos,Yukon,SUV,1991,2026,1,2,6.8
+GMC,Estados Unidos,Canyon,Pickup,2004,2026,1,2,9.2
+GMC,Estados Unidos,Sierra 1500,Pickup,1987,2026,1,2,7.2
+GMC,Estados Unidos,Hummer EV,Pickup,2021,2026,4,2,22.0
+Lincoln,Estados Unidos,Continental,Sedan,1956,2020,1,2,8.5
+Lincoln,Estados Unidos,Town Car,Sedan,1980,2011,1,2,8.0
+Lincoln,Estados Unidos,MKZ,Sedan,2006,2020,1,2,11.2
+Lincoln,Estados Unidos,Corsair,SUV,2019,2026,1,2,11.0
+Lincoln,Estados Unidos,Nautilus,SUV,2018,2026,1,2,10.2
+Lincoln,Estados Unidos,Aviator,SUV,2002,2026,1,2,8.8
+Lincoln,Estados Unidos,Navigator,SUV,1997,2026,1,2,7.0
+Pontiac,Estados Unidos,GTO,Deportivo,1964,2006,1,1,7.5
+Pontiac,Estados Unidos,Firebird,Deportivo,1967,2002,1,2,8.0
+Pontiac,Estados Unidos,Grand Am,Sedan,1973,2005,1,2,10.5
+Pontiac,Estados Unidos,Grand Prix,Sedan,1962,2008,1,2,9.8
+Pontiac,Estados Unidos,Sunfire,Coupe,1994,2005,1,2,12.0
+Pontiac,Estados Unidos,Vibe,Hatchback,2002,2010,1,2,13.0
+Pontiac,Estados Unidos,G6,Sedan,2004,2010,1,2,10.8
+Pontiac,Estados Unidos,Solstice,Convertible,2005,2009,1,1,10.5
+Oldsmobile,Estados Unidos,Cutlass,Sedan,1961,1999,1,2,8.5
+Oldsmobile,Estados Unidos,Alero,Sedan,1998,2004,1,2,10.5
+Oldsmobile,Estados Unidos,Aurora,Sedan,1994,2003,1,2,8.8
+Oldsmobile,Estados Unidos,Bravada,SUV,1990,2004,1,2,7.8
+Hummer,Estados Unidos,H1,Todoterreno,1992,2006,2,2,4.8
+Hummer,Estados Unidos,H2,SUV,2002,2009,1,2,5.0
+Hummer,Estados Unidos,H3,SUV,2005,2010,1,2,6.8
+Tesla,Estados Unidos,Roadster,Deportivo,2008,2012,4,2,36.0
+Tesla,Estados Unidos,Model S,Sedan,2012,2026,4,2,34.0
+Tesla,Estados Unidos,Model X,SUV,2015,2026,4,2,30.0
+Tesla,Estados Unidos,Model 3,Sedan,2017,2026,4,2,38.0
+Tesla,Estados Unidos,Model Y,SUV,2020,2026,4,2,35.0
+Tesla,Estados Unidos,Cybertruck,Pickup,2023,2026,4,2,26.0
+Rivian,Estados Unidos,R1T,Pickup,2021,2026,4,2,27.0
+Rivian,Estados Unidos,R1S,SUV,2022,2026,4,2,27.0
+Porsche,Alemania,356,Deportivo,1950,1965,1,1,10.0
+Porsche,Alemania,911,Deportivo,1963,2026,1,2,8.8
+Porsche,Alemania,914,Deportivo,1969,1976,1,1,10.5
+Porsche,Alemania,924,Coupe,1976,1988,1,1,10.5
+Porsche,Alemania,928,Coupe,1977,1995,1,2,7.5
+Porsche,Alemania,944,Coupe,1982,1991,1,1,9.8
+Porsche,Alemania,Boxster,Convertible,1996,2026,1,2,10.0
+Porsche,Alemania,Cayman,Deportivo,2005,2026,1,2,10.0
+Porsche,Alemania,Carrera GT,Deportivo,2003,2006,1,1,5.5
+Porsche,Alemania,918 Spyder,Deportivo,2013,2015,3,2,12.0
+Porsche,Alemania,Panamera,Sedan,2009,2026,1,2,9.2
+Porsche,Alemania,Macan,SUV,2014,2026,1,2,10.0
+Porsche,Alemania,Cayenne,SUV,2002,2026,1,2,8.5
+Porsche,Alemania,Taycan,Sedan,2019,2026,4,2,30.0
+Opel,Alemania,Kadett,Hatchback,1962,1991,1,1,13.5
+Opel,Alemania,Corsa,Hatchback,1982,2026,1,1,16.5
+Opel,Alemania,Astra,Hatchback,1991,2026,1,2,15.0
+Opel,Alemania,Vectra,Sedan,1988,2008,1,1,12.5
+Opel,Alemania,Insignia,Sedan,2008,2022,1,2,13.0
+Opel,Alemania,Mokka,SUV,2012,2026,1,2,15.2
+Opel,Alemania,Crossland,SUV,2017,2025,1,2,15.5
+Opel,Alemania,Grandland,SUV,2017,2026,1,2,14.2
+Opel,Alemania,Zafira,Minivan,1999,2019,1,1,12.5
+Smart,Alemania,Fortwo,Hatchback,1998,2024,1,2,20.0
+Smart,Alemania,Forfour,Hatchback,2004,2021,1,2,18.5
+Smart,Alemania,Hashtag 1,SUV,2022,2026,4,2,34.0
+Ferrari,Italia,250 GTO,Deportivo,1962,1964,1,1,5.5
+Ferrari,Italia,Testarossa,Deportivo,1984,1996,1,1,5.2
+Ferrari,Italia,F40,Deportivo,1987,1992,1,1,5.5
+Ferrari,Italia,F50,Deportivo,1995,1997,1,1,5.0
+Ferrari,Italia,360 Modena,Deportivo,1999,2005,1,2,6.0
+Ferrari,Italia,F430,Deportivo,2004,2009,1,2,5.8
+Ferrari,Italia,458 Italia,Deportivo,2009,2015,1,2,6.5
+Ferrari,Italia,488 GTB,Deportivo,2015,2019,1,2,7.0
+Ferrari,Italia,F8 Tributo,Deportivo,2019,2023,1,2,7.0
+Ferrari,Italia,California,Convertible,2008,2017,1,2,7.2
+Ferrari,Italia,Portofino,Convertible,2017,2023,1,2,7.5
+Ferrari,Italia,Roma,Deportivo,2020,2026,1,2,7.8
+Ferrari,Italia,296 GTB,Deportivo,2021,2026,3,2,10.5
+Ferrari,Italia,SF90 Stradale,Deportivo,2019,2026,3,2,10.0
+Ferrari,Italia,812 Superfast,Deportivo,2017,2024,1,2,5.8
+Ferrari,Italia,Purosangue,SUV,2022,2026,1,2,5.8
+Ferrari,Italia,Enzo,Deportivo,2002,2004,1,2,5.0
+Ferrari,Italia,LaFerrari,Deportivo,2013,2018,3,2,6.8
+Lamborghini,Italia,Miura,Deportivo,1966,1973,1,1,5.0
+Lamborghini,Italia,Countach,Deportivo,1974,1990,1,1,4.8
+Lamborghini,Italia,Diablo,Deportivo,1990,2001,1,1,5.0
+Lamborghini,Italia,Murcielago,Deportivo,2001,2010,1,2,4.8
+Lamborghini,Italia,Gallardo,Deportivo,2003,2013,1,2,6.0
+Lamborghini,Italia,Aventador,Deportivo,2011,2022,1,2,5.2
+Lamborghini,Italia,Huracan,Deportivo,2014,2024,1,2,6.5
+Lamborghini,Italia,Revuelto,Deportivo,2023,2026,3,2,8.0
+Lamborghini,Italia,Urus,SUV,2018,2026,1,2,7.0
+Maserati,Italia,Quattroporte,Sedan,1963,2024,1,2,8.2
+Maserati,Italia,Ghibli,Sedan,1966,2024,1,2,9.0
+Maserati,Italia,GranTurismo,Deportivo,2007,2026,1,2,8.0
+Maserati,Italia,Levante,SUV,2016,2024,1,2,8.5
+Maserati,Italia,Grecale,SUV,2022,2026,1,2,10.5
+Maserati,Italia,MC20,Deportivo,2020,2026,1,2,7.8
+Alfa Romeo,Italia,Spider,Convertible,1966,2010,1,1,10.5
+Alfa Romeo,Italia,147,Hatchback,2000,2010,1,1,12.5
+Alfa Romeo,Italia,156,Sedan,1997,2007,1,1,12.0
+Alfa Romeo,Italia,159,Sedan,2004,2011,1,1,11.5
+Alfa Romeo,Italia,MiTo,Hatchback,2008,2018,1,1,15.5
+Alfa Romeo,Italia,Giulietta,Hatchback,2010,2020,1,1,14.5
+Alfa Romeo,Italia,Giulia,Sedan,2015,2026,1,2,12.0
+Alfa Romeo,Italia,Stelvio,SUV,2016,2026,1,2,11.0
+Alfa Romeo,Italia,Tonale,SUV,2022,2026,3,2,15.0
+Alfa Romeo,Italia,4C,Deportivo,2013,2020,1,2,12.5
+Fiat,Italia,500,Hatchback,1957,2026,1,1,17.5
+Fiat,Italia,500X,SUV,2014,2026,1,2,14.5
+Fiat,Italia,Panda,Hatchback,1980,2026,1,1,18.0
+Fiat,Italia,Uno,Hatchback,1983,2021,1,1,15.5
+Fiat,Italia,Punto,Hatchback,1993,2018,1,1,15.2
+Fiat,Italia,Palio,Hatchback,1996,2017,1,1,14.5
+Fiat,Italia,Siena,Sedan,1996,2016,1,1,14.2
+Fiat,Italia,Tipo,Sedan,1988,2026,1,1,15.0
+Fiat,Italia,Bravo,Hatchback,1995,2016,1,1,13.5
+Fiat,Italia,Mobi,Hatchback,2016,2026,1,1,18.0
+Fiat,Italia,Argo,Hatchback,2017,2026,1,1,15.5
+Fiat,Italia,Cronos,Sedan,2018,2026,1,1,15.2
+Fiat,Italia,Pulse,SUV,2021,2026,1,2,15.0
+Fiat,Italia,Fastback,SUV,2022,2026,1,2,14.5
+Fiat,Italia,Strada,Pickup,1998,2026,1,1,14.0
+Fiat,Italia,Toro,Pickup,2016,2026,1,2,11.5
+Lancia,Italia,Fulvia,Coupe,1963,1976,1,1,10.5
+Lancia,Italia,Stratos,Deportivo,1973,1978,1,1,7.0
+Lancia,Italia,Delta,Hatchback,1979,2014,1,1,12.0
+Lancia,Italia,Ypsilon,Hatchback,1995,2026,3,2,18.5
+Renault,Francia,4,Hatchback,1961,1994,1,1,15.5
+Renault,Francia,5,Hatchback,1972,2026,4,2,35.0
+Renault,Francia,9,Sedan,1981,1999,1,1,13.0
+Renault,Francia,11,Hatchback,1983,1995,1,1,13.0
+Renault,Francia,12,Sedan,1969,1994,1,1,12.5
+Renault,Francia,18,Sedan,1978,1993,1,1,11.5
+Renault,Francia,19,Sedan,1988,2000,1,1,13.2
+Renault,Francia,21,Sedan,1986,1995,1,1,11.8
+Renault,Francia,Twingo,Hatchback,1992,2024,1,1,17.0
+Renault,Francia,Clio,Hatchback,1990,2026,1,1,16.0
+Renault,Francia,Symbol,Sedan,1999,2021,1,1,14.5
+Renault,Francia,Logan,Sedan,2004,2026,1,1,14.8
+Renault,Francia,Sandero,Hatchback,2007,2026,1,1,14.5
+Renault,Francia,Stepway,Crossover,2008,2026,1,1,14.0
+Renault,Francia,Kwid,Hatchback,2015,2026,1,1,18.5
+Renault,Francia,Megane,Sedan,1995,2026,1,2,13.5
+Renault,Francia,Fluence,Sedan,2009,2019,1,2,13.0
+Renault,Francia,Laguna,Sedan,1993,2015,1,2,12.5
+Renault,Francia,Kardian,SUV,2024,2026,1,2,15.5
+Renault,Francia,Captur,SUV,2013,2026,1,2,14.5
+Renault,Francia,Duster,SUV,2010,2026,1,1,12.5
+Renault,Francia,Koleos,SUV,2007,2026,1,2,11.5
+Renault,Francia,Arkana,SUV,2019,2026,3,2,17.5
+Renault,Francia,Oroch,Pickup,2015,2026,1,1,12.2
+Renault,Francia,Alaskan,Pickup,2016,2026,2,2,11.0
+Peugeot,Francia,205,Hatchback,1983,1998,1,1,15.0
+Peugeot,Francia,206,Hatchback,1998,2012,1,1,15.2
+Peugeot,Francia,207,Hatchback,2006,2015,1,1,15.0
+Peugeot,Francia,208,Hatchback,2012,2026,1,2,16.2
+Peugeot,Francia,301,Sedan,2012,2024,1,1,15.5
+Peugeot,Francia,306,Hatchback,1993,2002,1,1,13.5
+Peugeot,Francia,307,Hatchback,2001,2011,1,2,13.2
+Peugeot,Francia,308,Hatchback,2007,2026,1,2,15.0
+Peugeot,Francia,405,Sedan,1987,1997,1,1,12.5
+Peugeot,Francia,406,Sedan,1995,2004,1,1,12.5
+Peugeot,Francia,407,Sedan,2004,2011,1,2,12.2
+Peugeot,Francia,408,Sedan,2010,2026,1,2,14.5
+Peugeot,Francia,504,Sedan,1968,1999,1,1,11.0
+Peugeot,Francia,508,Sedan,2010,2026,1,2,14.0
+Peugeot,Francia,2008,SUV,2013,2026,1,2,15.0
+Peugeot,Francia,3008,SUV,2009,2026,1,2,14.0
+Peugeot,Francia,5008,SUV,2009,2026,1,2,13.2
+Peugeot,Francia,Landtrek,Pickup,2020,2026,2,1,11.0
+Citroen,Francia,2CV,Hatchback,1950,1990,1,1,17.0
+Citroen,Francia,DS,Sedan,1955,1975,1,1,10.5
+Citroen,Francia,Saxo,Hatchback,1996,2003,1,1,16.0
+Citroen,Francia,Xsara,Hatchback,1997,2006,1,1,14.0
+Citroen,Francia,C1,Hatchback,2005,2022,1,1,20.0
+Citroen,Francia,C3,Hatchback,2002,2026,1,1,16.5
+Citroen,Francia,C3 Aircross,SUV,2017,2026,1,2,15.0
+Citroen,Francia,C4,Hatchback,2004,2026,1,2,15.2
+Citroen,Francia,C4 Cactus,SUV,2014,2024,1,2,15.5
+Citroen,Francia,C-Elysee,Sedan,2012,2023,1,1,15.8
+Citroen,Francia,C5 Aircross,SUV,2017,2026,1,2,14.2
+Citroen,Francia,Basalt,SUV,2024,2026,1,2,15.0
+DS,Francia,DS 3,SUV,2010,2026,1,2,15.5
+DS,Francia,DS 4,Hatchback,2011,2026,1,2,14.8
+DS,Francia,DS 7,SUV,2017,2026,1,2,13.5
+DS,Francia,DS 9,Sedan,2020,2026,3,2,16.0
+Seat,Espana,Ibiza,Hatchback,1984,2026,1,1,16.2
+Seat,Espana,Cordoba,Sedan,1993,2009,1,1,14.8
+Seat,Espana,Leon,Hatchback,1999,2026,1,2,15.0
+Seat,Espana,Toledo,Sedan,1991,2019,1,1,15.2
+Seat,Espana,Arona,SUV,2017,2026,1,2,15.8
+Seat,Espana,Ateca,SUV,2016,2026,1,2,14.0
+Seat,Espana,Tarraco,SUV,2018,2025,1,2,12.5
+Cupra,Espana,Formentor,SUV,2020,2026,1,2,12.5
+Cupra,Espana,Leon,Hatchback,2020,2026,1,2,12.2
+Cupra,Espana,Ateca,SUV,2018,2026,1,2,11.0
+Cupra,Espana,Born,Hatchback,2021,2026,4,2,35.0
+Skoda,Republica Checa,Fabia,Hatchback,1999,2026,1,1,17.0
+Skoda,Republica Checa,Scala,Hatchback,2019,2026,1,2,16.0
+Skoda,Republica Checa,Octavia,Sedan,1996,2026,1,2,15.5
+Skoda,Republica Checa,Superb,Sedan,2001,2026,1,2,14.0
+Skoda,Republica Checa,Kamiq,SUV,2019,2026,1,2,15.8
+Skoda,Republica Checa,Karoq,SUV,2017,2026,1,2,14.2
+Skoda,Republica Checa,Kodiaq,SUV,2016,2026,1,2,12.8
+Skoda,Republica Checa,Enyaq,SUV,2020,2026,4,2,34.0
+Volvo,Suecia,240,Sedan,1974,1993,1,1,10.0
+Volvo,Suecia,850,Sedan,1991,1997,1,2,10.5
+Volvo,Suecia,S40,Sedan,1995,2012,1,2,12.5
+Volvo,Suecia,S60,Sedan,2000,2026,1,2,12.2
+Volvo,Suecia,S80,Sedan,1998,2016,1,2,10.5
+Volvo,Suecia,S90,Sedan,2016,2026,3,2,14.0
+Volvo,Suecia,V40,Hatchback,2012,2019,1,2,14.5
+Volvo,Suecia,V60,Wagon,2010,2026,3,2,14.5
+Volvo,Suecia,EX30,SUV,2023,2026,4,2,36.0
+Volvo,Suecia,XC40,SUV,2017,2026,1,2,13.0
+Volvo,Suecia,XC60,SUV,2008,2026,3,2,14.0
+Volvo,Suecia,XC90,SUV,2002,2026,3,2,12.0
+Saab,Suecia,900,Sedan,1978,1998,1,1,10.8
+Saab,Suecia,9-3,Sedan,1998,2014,1,2,11.5
+Saab,Suecia,9-5,Sedan,1997,2012,1,2,10.5
+Polestar,Suecia,Polestar 2,Sedan,2020,2026,4,2,34.0
+Polestar,Suecia,Polestar 3,SUV,2024,2026,4,2,30.0
+Polestar,Suecia,Polestar 4,SUV,2024,2026,4,2,32.0
+Land Rover,Reino Unido,Defender,Todoterreno,1983,2026,1,2,8.5
+Land Rover,Reino Unido,Discovery,SUV,1989,2026,1,2,8.8
+Land Rover,Reino Unido,Discovery Sport,SUV,2014,2026,1,2,10.8
+Land Rover,Reino Unido,Freelander,SUV,1997,2014,1,2,10.0
+Land Rover,Reino Unido,Range Rover,SUV,1970,2026,1,2,7.8
+Land Rover,Reino Unido,Range Rover Sport,SUV,2005,2026,1,2,8.2
+Land Rover,Reino Unido,Range Rover Velar,SUV,2017,2026,1,2,10.0
+Land Rover,Reino Unido,Range Rover Evoque,SUV,2011,2026,1,2,11.2
+Jaguar,Reino Unido,E-Type,Deportivo,1961,1974,1,1,7.5
+Jaguar,Reino Unido,XE,Sedan,2015,2024,1,2,12.0
+Jaguar,Reino Unido,XF,Sedan,2007,2024,1,2,11.0
+Jaguar,Reino Unido,XJ,Sedan,1968,2019,1,2,8.8
+Jaguar,Reino Unido,F-Type,Deportivo,2013,2024,1,2,8.8
+Jaguar,Reino Unido,E-Pace,SUV,2017,2025,1,2,11.0
+Jaguar,Reino Unido,F-Pace,SUV,2016,2026,1,2,10.2
+Jaguar,Reino Unido,I-Pace,SUV,2018,2025,4,2,30.0
+Mini,Reino Unido,Cooper,Hatchback,1959,2026,1,2,15.5
+Mini,Reino Unido,Clubman,Wagon,2007,2024,1,2,14.0
+Mini,Reino Unido,Countryman,SUV,2010,2026,1,2,13.5
+Mini,Reino Unido,Convertible,Convertible,2004,2026,1,2,14.5
+Aston Martin,Reino Unido,DB5,Deportivo,1963,1965,1,1,6.5
+Aston Martin,Reino Unido,DB9,Deportivo,2004,2016,1,2,6.2
+Aston Martin,Reino Unido,DB11,Deportivo,2016,2023,1,2,7.5
+Aston Martin,Reino Unido,DB12,Deportivo,2023,2026,1,2,7.5
+Aston Martin,Reino Unido,Vantage,Deportivo,2005,2026,1,2,7.8
+Aston Martin,Reino Unido,DBS,Deportivo,2007,2024,1,2,6.5
+Aston Martin,Reino Unido,DBX,SUV,2020,2026,1,2,7.2
+Bentley,Reino Unido,Continental GT,Coupe,2003,2026,1,2,6.8
+Bentley,Reino Unido,Flying Spur,Sedan,2005,2026,1,2,6.8
+Bentley,Reino Unido,Bentayga,SUV,2015,2026,1,2,6.5
+Rolls-Royce,Reino Unido,Phantom,Sedan,2003,2026,1,2,5.5
+Rolls-Royce,Reino Unido,Ghost,Sedan,2009,2026,1,2,5.8
+Rolls-Royce,Reino Unido,Wraith,Coupe,2013,2023,1,2,5.8
+Rolls-Royce,Reino Unido,Cullinan,SUV,2018,2026,1,2,5.5
+Rolls-Royce,Reino Unido,Spectre,Coupe,2023,2026,4,2,26.0
+McLaren,Reino Unido,F1,Deportivo,1992,1998,1,1,5.2
+McLaren,Reino Unido,P1,Deportivo,2013,2015,3,2,8.5
+McLaren,Reino Unido,570S,Deportivo,2015,2021,1,2,7.5
+McLaren,Reino Unido,650S,Deportivo,2014,2017,1,2,7.0
+McLaren,Reino Unido,720S,Deportivo,2017,2023,1,2,7.2
+McLaren,Reino Unido,750S,Deportivo,2023,2026,1,2,7.2
+McLaren,Reino Unido,Artura,Deportivo,2022,2026,3,2,11.0
+MG,Reino Unido,MG3,Hatchback,2011,2026,1,2,16.5
+MG,Reino Unido,MG5,Sedan,2012,2026,1,2,15.5
+MG,Reino Unido,GT,Sedan,2021,2026,1,2,15.0
+MG,Reino Unido,ZS,SUV,2017,2026,1,2,14.5
+MG,Reino Unido,HS,SUV,2018,2026,1,2,13.0
+MG,Reino Unido,RX5,SUV,2016,2026,1,2,13.2
+MG,Reino Unido,MG4 EV,Hatchback,2022,2026,4,2,36.0
+Chery,China,QQ,Hatchback,2003,2022,1,1,17.5
+Chery,China,Arauca,Hatchback,2011,2018,1,1,15.5
+Chery,China,Orinoco,Sedan,2011,2018,1,1,13.2
+Chery,China,X1,Crossover,2012,2018,1,1,14.5
+Chery,China,Arrizo 5,Sedan,2016,2026,1,2,15.0
+Chery,China,Arrizo 8,Sedan,2022,2026,1,2,14.0
+Chery,China,Tiggo 2,SUV,2016,2026,1,1,14.2
+Chery,China,Tiggo 4,SUV,2018,2026,1,2,13.2
+Chery,China,Tiggo 7,SUV,2016,2026,1,2,12.8
+Chery,China,Tiggo 8,SUV,2018,2026,1,2,11.8
+JAC,China,J4,Sedan,2012,2023,1,1,15.0
+JAC,China,J7,Sedan,2020,2026,1,2,14.2
+JAC,China,S2,Crossover,2015,2025,1,1,14.2
+JAC,China,S3,SUV,2014,2025,1,2,13.2
+JAC,China,JS4,SUV,2020,2026,1,2,13.0
+JAC,China,Nevado,SUV,2021,2026,1,2,12.2
+JAC,China,Tepuy,SUV,2022,2026,1,2,11.8
+JAC,China,Arena,Pickup,2021,2026,1,1,10.8
+JAC,China,T6,Pickup,2015,2026,2,1,11.2
+JAC,China,T8,Pickup,2018,2026,2,1,10.8
+Changan,China,Alsvin,Sedan,2018,2026,1,2,15.8
+Changan,China,Eado Plus,Sedan,2020,2026,1,2,14.5
+Changan,China,CS15,SUV,2016,2026,1,2,14.2
+Changan,China,CS35 Plus,SUV,2018,2026,1,2,13.5
+Changan,China,CS55 Plus,SUV,2019,2026,1,2,13.0
+Changan,China,CS75 Plus,SUV,2019,2026,1,2,12.0
+Changan,China,Uni-T,SUV,2020,2026,1,2,12.8
+Changan,China,Uni-K,SUV,2021,2026,1,2,11.2
+Changan,China,Hunter,Pickup,2019,2026,2,1,11.0
+BYD,China,F3,Sedan,2005,2021,1,1,14.2
+BYD,China,Seagull,Hatchback,2023,2026,4,2,40.0
+BYD,China,Dolphin,Hatchback,2021,2026,4,2,36.0
+BYD,China,Yuan Plus,SUV,2022,2026,4,2,33.0
+BYD,China,Song Plus,SUV,2021,2026,3,2,22.0
+BYD,China,Seal,Sedan,2022,2026,4,2,35.0
+BYD,China,Han,Sedan,2020,2026,4,2,32.0
+BYD,China,Tang,SUV,2015,2026,4,2,28.0
+BYD,China,Shark,Pickup,2024,2026,3,2,16.0
+Geely,China,CK,Sedan,2005,2016,1,1,14.5
+Geely,China,Emgrand,Sedan,2009,2026,1,2,15.0
+Geely,China,GX3 Pro,SUV,2019,2026,1,2,15.2
+Geely,China,Coolray,SUV,2019,2026,1,2,14.2
+Geely,China,Starray,SUV,2023,2026,1,2,13.0
+Geely,China,Azkarra,SUV,2020,2025,3,2,14.5
+Geely,China,Okavango,SUV,2020,2026,3,2,12.8
+Geely,China,Geometry C,SUV,2020,2026,4,2,34.0
+Haval,China,Jolion,SUV,2020,2026,1,2,13.8
+Haval,China,H6,SUV,2011,2026,1,2,12.8
+Haval,China,Dargo,SUV,2020,2026,1,2,11.5
+Great Wall,China,Wingle 5,Pickup,2010,2024,2,1,11.2
+Great Wall,China,Wingle 7,Pickup,2018,2026,2,1,11.0
+Great Wall,China,Poer,Pickup,2019,2026,2,2,10.8
+Great Wall,China,Tank 300,Todoterreno,2020,2026,1,2,9.5
+Jetour,China,X70,SUV,2018,2026,1,2,12.8
+Jetour,China,X70 Plus,SUV,2020,2026,1,2,12.5
+Jetour,China,Dashing,SUV,2022,2026,1,2,13.0
+Jetour,China,T2,Todoterreno,2023,2026,1,2,10.5
+Daewoo,Corea del Sur,Matiz,Hatchback,1998,2005,1,1,17.5
+Daewoo,Corea del Sur,Tico,Hatchback,1991,2001,1,1,19.0
+Daewoo,Corea del Sur,Cielo,Sedan,1994,2002,1,1,13.5
+Daewoo,Corea del Sur,Lanos,Sedan,1997,2002,1,1,13.5
+Daewoo,Corea del Sur,Nubira,Sedan,1997,2003,1,2,12.0
+Daewoo,Corea del Sur,Espero,Sedan,1990,1999,1,2,11.2
+Daewoo,Corea del Sur,Leganza,Sedan,1997,2002,1,2,10.5
+Daewoo,Corea del Sur,Tacuma,Minivan,2000,2008,1,2,11.5
+SsangYong,Corea del Sur,Tivoli,SUV,2015,2026,1,2,13.5
+SsangYong,Corea del Sur,Korando,SUV,1983,2026,1,2,12.0
+SsangYong,Corea del Sur,Rexton,SUV,2001,2026,2,2,10.8
+SsangYong,Corea del Sur,Torres,SUV,2022,2026,1,2,12.0
+SsangYong,Corea del Sur,Musso,Pickup,1993,2026,2,2,10.8
+Genesis,Corea del Sur,G70,Sedan,2017,2026,1,2,10.5
+Genesis,Corea del Sur,G80,Sedan,2016,2026,1,2,10.0
+Genesis,Corea del Sur,G90,Sedan,2015,2026,1,2,8.8
+Genesis,Corea del Sur,GV60,SUV,2021,2026,4,2,33.0
+Genesis,Corea del Sur,GV70,SUV,2020,2026,1,2,10.8
+Genesis,Corea del Sur,GV80,SUV,2020,2026,1,2,9.2
+Lada,Rusia,2105,Sedan,1980,2010,1,1,12.0
+Lada,Rusia,Samara,Hatchback,1984,2013,1,1,13.5
+Lada,Rusia,Niva,Todoterreno,1977,2026,1,1,9.5
+Lada,Rusia,Granta,Sedan,2011,2026,1,1,14.5
+Lada,Rusia,Vesta,Sedan,2015,2026,1,1,14.0
+Dacia,Rumania,Sandero,Hatchback,2008,2026,1,1,16.5
+Dacia,Rumania,Logan,Sedan,2004,2026,1,1,16.2
+Dacia,Rumania,Duster,SUV,2010,2026,1,1,14.0
+Dacia,Rumania,Jogger,Wagon,2021,2026,3,2,18.0
+Dacia,Rumania,Spring,Hatchback,2021,2026,4,2,42.0
+Bugatti,Francia,EB110,Deportivo,1991,1995,1,1,4.8
+Bugatti,Francia,Veyron,Deportivo,2005,2015,1,2,4.2
+Bugatti,Francia,Chiron,Deportivo,2016,2024,1,2,4.5
+Bugatti,Francia,Tourbillon,Deportivo,2026,2026,3,2,6.0
+Pagani,Italia,Zonda,Deportivo,1999,2019,1,1,5.0
+Pagani,Italia,Huayra,Deportivo,2011,2022,1,2,5.2
+Pagani,Italia,Utopia,Deportivo,2022,2026,1,1,5.2
+Koenigsegg,Suecia,CCX,Deportivo,2006,2010,1,1,5.0
+Koenigsegg,Suecia,Agera,Deportivo,2010,2018,1,2,5.2
+Koenigsegg,Suecia,Regera,Deportivo,2015,2022,3,2,7.0
+Koenigsegg,Suecia,Jesko,Deportivo,2021,2026,1,2,5.0
+Lotus,Reino Unido,Elise,Deportivo,1996,2021,1,1,12.5
+Lotus,Reino Unido,Exige,Deportivo,2000,2021,1,1,10.5
+Lotus,Reino Unido,Evora,Deportivo,2009,2021,1,1,9.5
+Lotus,Reino Unido,Emira,Deportivo,2022,2026,1,2,9.8
+Lotus,Reino Unido,Eletre,SUV,2023,2026,4,2,28.0
