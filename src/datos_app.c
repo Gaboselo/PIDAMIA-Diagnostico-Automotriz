@@ -775,3 +775,108 @@ const char *datos_nombre_estado(int estado) {
     if (estado == EST_REPARADO)    return "Reparado";
     return "Desconocido";
 }
+
+int datos_buscar_marcas(
+    const char *filtro,
+    int ids_salida[],
+    char nombres_salida[][MAX_TEXTO_CORTO],
+    int max_salida)
+{
+    static const char *SQL_BUSCAR =
+        "SELECT id_marca, nombre FROM marcas "
+        "WHERE activa = 1 AND nombre LIKE ? COLLATE NOCASE "
+        "ORDER BY nombre COLLATE NOCASE LIMIT ?;";
+    sqlite3_stmt *consulta = NULL;
+    char patron[MAX_TEXTO_CORTO + 4];
+    int cantidad = 0;
+
+    if (db_app == NULL || ids_salida == NULL || nombres_salida == NULL || max_salida <= 0) {
+        return 0;
+    }
+
+    if (filtro == NULL || filtro[0] == '\0') {
+        snprintf(patron, sizeof(patron), "%%");
+    } else {
+        snprintf(patron, sizeof(patron), "%%%s%%", filtro);
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_BUSCAR, -1, &consulta, NULL) != SQLITE_OK) {
+        return 0;
+    }
+
+    sqlite3_bind_text(consulta, 1, patron, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 2, max_salida);
+
+    while (cantidad < max_salida && sqlite3_step(consulta) == SQLITE_ROW) {
+        ids_salida[cantidad] = sqlite3_column_int(consulta, 0);
+        copiar_texto(
+            nombres_salida[cantidad],
+            (const char *)sqlite3_column_text(consulta, 1),
+            MAX_TEXTO_CORTO);
+        cantidad++;
+    }
+
+    sqlite3_finalize(consulta);
+    return cantidad;
+}
+
+int datos_buscar_modelos(
+    int id_marca,
+    const char *filtro,
+    char modelos_salida[][MAX_TEXTO_CORTO],
+    int anios_ini[],
+    int anios_fin[],
+    int transmisiones[],
+    float consumos[],
+    int max_salida)
+{
+    static const char *SQL_BUSCAR =
+        "SELECT nombre, anio_inicio, anio_fin, transmision_tipica, consumo_referencia "
+        "FROM modelos "
+        "WHERE activo = 1 AND id_marca = ? AND nombre LIKE ? COLLATE NOCASE "
+        "ORDER BY nombre COLLATE NOCASE LIMIT ?;";
+    sqlite3_stmt *consulta = NULL;
+    char patron[MAX_TEXTO_CORTO + 4];
+    int cantidad = 0;
+
+    if (db_app == NULL || id_marca <= 0 || modelos_salida == NULL || max_salida <= 0) {
+        return 0;
+    }
+
+    if (filtro == NULL || filtro[0] == '\0') {
+        snprintf(patron, sizeof(patron), "%%");
+    } else {
+        snprintf(patron, sizeof(patron), "%%%s%%", filtro);
+    }
+
+    if (sqlite3_prepare_v2(db_app, SQL_BUSCAR, -1, &consulta, NULL) != SQLITE_OK) {
+        return 0;
+    }
+
+    sqlite3_bind_int(consulta, 1, id_marca);
+    sqlite3_bind_text(consulta, 2, patron, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(consulta, 3, max_salida);
+
+    while (cantidad < max_salida && sqlite3_step(consulta) == SQLITE_ROW) {
+        copiar_texto(
+            modelos_salida[cantidad],
+            (const char *)sqlite3_column_text(consulta, 0),
+            MAX_TEXTO_CORTO);
+        if (anios_ini != NULL) {
+            anios_ini[cantidad] = sqlite3_column_int(consulta, 1);
+        }
+        if (anios_fin != NULL) {
+            anios_fin[cantidad] = sqlite3_column_int(consulta, 2);
+        }
+        if (transmisiones != NULL) {
+            transmisiones[cantidad] = transmision_bd_a_ui(sqlite3_column_int(consulta, 3));
+        }
+        if (consumos != NULL) {
+            consumos[cantidad] = (float)sqlite3_column_double(consulta, 4);
+        }
+        cantidad++;
+    }
+
+    sqlite3_finalize(consulta);
+    return cantidad;
+}

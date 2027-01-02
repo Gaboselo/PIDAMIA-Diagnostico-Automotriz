@@ -37,6 +37,9 @@ static char in_km[20] = "";
 static char in_consumo[20] = "";
 static int in_mant = 1;
 static int in_trans = TRANS_MANUAL;
+static int cat_marca_id = -1;
+static char cat_marca_nom[MAX_TEXTO_CORTO] = "";
+static int cat_pag = 0;
 
 /* Vehiculo seleccionado y sintomas */
 static int veh_sel_id = -1;
@@ -84,6 +87,9 @@ static void limpiar_form_carro(void)
     in_consumo[0] = '\0';
     in_mant = 1;
     in_trans = TRANS_MANUAL;
+    cat_marca_id = -1;
+    cat_marca_nom[0] = '\0';
+    cat_pag = 0;
 }
 
 static void limpiar_sintomas(void)
@@ -637,34 +643,47 @@ static void pantalla_cliente_carros(int ancho, int alto)
 
 static void pantalla_form_carro(int ancho, int alto)
 {
-    int card_w = 760;
+    int cx = 28;
+    int cy = 104;
+    int card_w = 684;
     int card_h = 560;
-    int cx = (ancho - card_w) / 2;
-    int cy = 110;
-    int col_w = (card_w - 90) / 2;
-    int x1 = cx + 30;
-    int x2 = cx + 60 + col_w;
+    int col_w = (card_w - 84) / 2;
+    int x1 = cx + 28;
+    int x2 = cx + 56 + col_w;
+    int px = cx + card_w + 20;
+    int pw = ancho - px - 28;
     unsigned int c_man = UI_COL_CLARO;
     unsigned int c_aut = UI_COL_CLARO;
     unsigned int t_man = UI_COL_TEXTO;
     unsigned int t_aut = UI_COL_TEXTO;
     int guardar_y_diag = 0;
     int solo_guardar = 0;
+    int por_pag = 10;
+    int i;
+    int ry;
 
     (void)alto;
 
     ui_encabezado(
         ancho,
         "Thor Engine - Registrar Vehiculo",
-        "La placa debe ser unica para evitar duplicar el mismo vehiculo",
+        "Escribe o elige marca y modelo desde el catalogo global",
         sesion_nombre,
         sesion_rol == ROL_MECANICO ? "Perfil: Mecanico" : "Perfil: Cliente");
 
     ui_panel(cx, cy, card_w, card_h, UI_COL_TARJETA, UI_COL_BORDE);
-    ui_texto(x1, cy + 20, "Datos del vehiculo", 25, UI_COL_TEXTO);
+    ui_texto(x1, cy + 20, "Datos del vehiculo", 24, UI_COL_TEXTO);
 
-    ui_campo_texto(x1, cy + 84, col_w, 38, "Marca (ej. Toyota)", in_marca, MAX_TEXTO_CORTO, 20, &campo_activo, 0, 0);
-    ui_campo_texto(x2, cy + 84, col_w, 38, "Modelo (ej. Corolla)", in_modelo, MAX_TEXTO_CORTO, 21, &campo_activo, 0, 0);
+    if (ui_campo_texto(x1, cy + 84, col_w, 38, "Marca (ej. Toyota)", in_marca, MAX_TEXTO_CORTO, 20, &campo_activo, 0, 0))
+    {
+        cat_marca_id = -1;
+        cat_marca_nom[0] = '\0';
+        cat_pag = 0;
+    }
+    if (ui_campo_texto(x2, cy + 84, col_w, 38, "Modelo (ej. Corolla)", in_modelo, MAX_TEXTO_CORTO, 21, &campo_activo, 0, 0))
+    {
+        cat_pag = 0;
+    }
 
     ui_campo_texto(x1, cy + 162, col_w, 38, "Anio (1950 - 2030)", in_anio, 6, 22, &campo_activo, 0, 1);
     ui_campo_texto(x2, cy + 162, col_w, 38, "Placa (ej. ABC-123)", in_placa, MAX_PLACA, 23, &campo_activo, 0, 0);
@@ -672,7 +691,7 @@ static void pantalla_form_carro(int ancho, int alto)
     ui_campo_texto(x1, cy + 240, col_w, 38, "Kilometraje actual (km)", in_km, 16, 24, &campo_activo, 0, 1);
     ui_campo_texto(x2, cy + 240, col_w, 38, "Consumo promedio (km/L)", in_consumo, 16, 25, &campo_activo, 0, 1);
 
-    ui_checkbox(x1, cy + 310, 24, "Mantenimiento preventivo al dia", &in_mant, 18);
+    ui_checkbox(x1, cy + 310, 24, "Mantenimiento preventivo al dia", &in_mant, 17);
 
     ui_texto(x2, cy + 290, "Transmision", 17, UI_COL_SUBTEXTO);
     if (in_trans == TRANS_MANUAL)
@@ -695,17 +714,17 @@ static void pantalla_form_carro(int ancho, int alto)
         in_trans = TRANS_AUTOMATICO;
     }
 
-    dibujar_aviso(x1, cy + 378, card_w - 60);
+    dibujar_aviso(x1, cy + 378, card_w - 56);
 
-    if (ui_boton(x1, cy + 432, 230, 44, "Guardar y diagnosticar", UI_COL_PRIMARIO, UI_COL_PRIMARIO_H, UI_COL_BLANCO, 18))
+    if (ui_boton(x1, cy + 432, 224, 44, "Guardar y diagnosticar", UI_COL_PRIMARIO, UI_COL_PRIMARIO_H, UI_COL_BLANCO, 17))
     {
         guardar_y_diag = 1;
     }
-    if (ui_boton(x1 + 246, cy + 432, 180, 44, "Solo guardar", UI_COL_VERDE, UI_COL_VERDE_H, UI_COL_BLANCO, 18))
+    if (ui_boton(x1 + 236, cy + 432, 166, 44, "Solo guardar", UI_COL_VERDE, UI_COL_VERDE_H, UI_COL_BLANCO, 17))
     {
         solo_guardar = 1;
     }
-    if (ui_boton(cx + card_w - 170, cy + 432, 140, 44, "Cancelar", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 18))
+    if (ui_boton(cx + card_w - 156, cy + 432, 128, 44, "Cancelar", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 17))
     {
         if (sesion_rol == ROL_MECANICO)
         {
@@ -716,6 +735,145 @@ static void pantalla_form_carro(int ancho, int alto)
             ir_a_pantalla(PANT_CLIENTE_CARROS);
         }
         return;
+    }
+
+    /* Panel derecho: catalogo global de marcas y modelos */
+    ui_panel(px, cy, pw, card_h, UI_COL_TARJETA, UI_COL_BORDE);
+
+    if (cat_marca_id <= 0)
+    {
+        int ids_m[80];
+        char noms_m[80][MAX_TEXTO_CORTO];
+        int total_m = datos_buscar_marcas(in_marca, ids_m, noms_m, 80);
+        int inicio;
+
+        ui_texto(px + 20, cy + 18, "Catalogo: Marcas", 21, UI_COL_TEXTO);
+        ui_texto(px + 20, cy + 44, "Filtra escribiendo en Marca o haz clic", 14, UI_COL_SUBTEXTO);
+        DrawRectangle(px + 20, cy + 68, pw - 40, 1, GetColor(UI_COL_BORDE));
+
+        if (cat_pag * por_pag >= total_m && cat_pag > 0)
+        {
+            cat_pag = 0;
+        }
+        inicio = cat_pag * por_pag;
+
+        if (total_m == 0)
+        {
+            ui_texto(px + 20, cy + 92, "Sin coincidencias en el catalogo.", 16, UI_COL_SUBTEXTO);
+            ui_texto(px + 20, cy + 118, "Puedes escribirla manualmente.", 15, UI_COL_SUBTEXTO);
+        }
+        else
+        {
+            ry = cy + 80;
+            for (i = inicio; i < total_m && i < inicio + por_pag; i++)
+            {
+                if (ui_boton(px + 20, ry, pw - 40, 36, noms_m[i], UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 16))
+                {
+                    cat_marca_id = ids_m[i];
+                    snprintf(cat_marca_nom, sizeof(cat_marca_nom), "%s", noms_m[i]);
+                    snprintf(in_marca, sizeof(in_marca), "%s", noms_m[i]);
+                    in_modelo[0] = '\0';
+                    cat_pag = 0;
+                    break;
+                }
+                ry += 42;
+            }
+
+            if (total_m > por_pag)
+            {
+                char ptxt[40];
+                snprintf(ptxt, sizeof(ptxt), "%d / %d", cat_pag + 1, (total_m + por_pag - 1) / por_pag);
+                ui_texto(px + pw / 2 - 20, cy + card_h - 38, ptxt, 15, UI_COL_SUBTEXTO);
+                if (cat_pag > 0)
+                {
+                    if (ui_boton(px + 20, cy + card_h - 46, 92, 32, "< Ant", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 15))
+                    {
+                        cat_pag--;
+                    }
+                }
+                if ((cat_pag + 1) * por_pag < total_m)
+                {
+                    if (ui_boton(px + pw - 112, cy + card_h - 46, 92, 32, "Sig >", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 15))
+                    {
+                        cat_pag++;
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        char mods[80][MAX_TEXTO_CORTO];
+        int aini[80];
+        int afin[80];
+        int trs[80];
+        float cns[80];
+        int total_mod = datos_buscar_modelos(cat_marca_id, in_modelo, mods, aini, afin, trs, cns, 80);
+        int inicio;
+        char cab[96];
+
+        snprintf(cab, sizeof(cab), "Modelos: %s", cat_marca_nom);
+        ui_texto(px + 20, cy + 18, cab, 20, UI_COL_TEXTO);
+        if (ui_boton(px + pw - 142, cy + 14, 122, 30, "< Marcas", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 14))
+        {
+            cat_marca_id = -1;
+            cat_marca_nom[0] = '\0';
+            in_marca[0] = '\0';
+            in_modelo[0] = '\0';
+            cat_pag = 0;
+        }
+        ui_texto(px + 20, cy + 44, "Elige uno para rellenar consumo y caja", 14, UI_COL_SUBTEXTO);
+        DrawRectangle(px + 20, cy + 68, pw - 40, 1, GetColor(UI_COL_BORDE));
+
+        if (cat_pag * por_pag >= total_mod && cat_pag > 0)
+        {
+            cat_pag = 0;
+        }
+        inicio = cat_pag * por_pag;
+
+        if (total_mod == 0)
+        {
+            ui_texto(px + 20, cy + 92, "Sin modelos que coincidan.", 16, UI_COL_SUBTEXTO);
+            ui_texto(px + 20, cy + 118, "Puedes escribirlo manualmente.", 15, UI_COL_SUBTEXTO);
+        }
+        else
+        {
+            ry = cy + 80;
+            for (i = inicio; i < total_mod && i < inicio + por_pag; i++)
+            {
+                char etiq[128];
+                snprintf(etiq, sizeof(etiq), "%s  (%d-%d)  %.1f km/L", mods[i], aini[i], afin[i], cns[i]);
+                if (ui_boton(px + 20, ry, pw - 40, 36, etiq, UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 14))
+                {
+                    snprintf(in_modelo, sizeof(in_modelo), "%s", mods[i]);
+                    snprintf(in_consumo, sizeof(in_consumo), "%.1f", cns[i]);
+                    in_trans = trs[i];
+                    break;
+                }
+                ry += 42;
+            }
+
+            if (total_mod > por_pag)
+            {
+                char ptxt[40];
+                snprintf(ptxt, sizeof(ptxt), "%d / %d", cat_pag + 1, (total_mod + por_pag - 1) / por_pag);
+                ui_texto(px + pw / 2 - 20, cy + card_h - 38, ptxt, 15, UI_COL_SUBTEXTO);
+                if (cat_pag > 0)
+                {
+                    if (ui_boton(px + 20, cy + card_h - 46, 92, 32, "< Ant", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 15))
+                    {
+                        cat_pag--;
+                    }
+                }
+                if ((cat_pag + 1) * por_pag < total_mod)
+                {
+                    if (ui_boton(px + pw - 112, cy + card_h - 46, 92, 32, "Sig >", UI_COL_CLARO, UI_COL_CLARO_H, UI_COL_TEXTO, 15))
+                    {
+                        cat_pag++;
+                    }
+                }
+            }
+        }
     }
 
     if (guardar_y_diag || solo_guardar)

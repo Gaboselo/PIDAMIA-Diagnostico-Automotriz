@@ -127,4 +127,21 @@ int datos_listar_diagnosticos_vehiculo(int id_vehiculo, int ids_salida[], int ma
 int datos_cambiar_estado_diagnostico(int id_diag, int nuevo_estado);
 const char *datos_nombre_estado(int estado);
 
+/* Catalogo global de marcas y modelos */
+int datos_buscar_marcas(
+    const char *filtro,
+    int ids_salida[],
+    char nombres_salida[][MAX_TEXTO_CORTO],
+    int max_salida);
+
+int datos_buscar_modelos(
+    int id_marca,
+    const char *filtro,
+    char modelos_salida[][MAX_TEXTO_CORTO],
+    int anios_ini[],
+    int anios_fin[],
+    int transmisiones[],
+    float consumos[],
+    int max_salida);
+
 #endif
