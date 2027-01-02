@@ -178,8 +178,9 @@ static int contiene_texto_mayus(const char *texto, const char *busq)
     return 0;
 }
 
-static void ejecutar_diag_demo(int id_veh, const int sint[NUM_SINTOMAS], const char *nota)
+static void ejecutar_diag_demo(int id_veh, const char *placa_demo, const int sint[NUM_SINTOMAS], const char *nota)
 {
+    char placa[MAX_PLACA];
     float km = 0.0f;
     int mant = 1;
     float cons = 10.0f;
@@ -189,7 +190,17 @@ static void ejecutar_diag_demo(int id_veh, const int sint[NUM_SINTOMAS], const c
     float cmin = 0.0f, cmax = 0.0f;
     char rec[MAX_RECOMENDACION];
 
-    if (datos_obtener_vehiculo(id_veh, NULL, NULL, NULL, NULL, NULL, &km, &mant, &cons, NULL) != DATOS_OK)
+    if (datos_obtener_vehiculo(id_veh, NULL, NULL, NULL, NULL, placa, &km, &mant, &cons, NULL) != DATOS_OK)
+    {
+        return;
+    }
+    if (placa_demo == NULL || strcmp(placa, placa_demo) != 0)
+    {
+        return;
+    }
+    /* No duplicar ni inventar diagnosticos si ya existe uno guardado en SQLite */
+    if (datos_obtener_ultimo_diagnostico(
+            id_veh, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL) == DATOS_OK)
     {
         return;
     }
@@ -204,6 +215,7 @@ void pantallas_inicializar(void)
 {
     int ids[MAX_VEHICULOS];
     int total;
+    int i;
     int s1[NUM_SINTOMAS] = {0};
     int s2[NUM_SINTOMAS] = {0};
     int s3[NUM_SINTOMAS] = {0};
@@ -215,26 +227,23 @@ void pantallas_inicializar(void)
     limpiar_form_carro();
     limpiar_sintomas();
 
+    s1[SINT_HUMO_BLANCO] = 1;
+    s1[SINT_RECALENTAMIENTO] = 1;
+    s1[SINT_LUCES_ENCENDIDAS] = 1;
+
+    s2[SINT_FRENOS_SUAVES] = 1;
+    s2[SINT_VIBRACION_CARRO] = 1;
+
+    s3[SINT_HUMO_NEGRO] = 1;
+    s3[SINT_PERDIDA_POTENCIA] = 1;
+    s3[SINT_CORCOBEO] = 1;
+
     total = datos_listar_todos_vehiculos(ids, MAX_VEHICULOS);
-    if (total >= 1)
+    for (i = 0; i < total; i++)
     {
-        s1[SINT_HUMO_BLANCO] = 1;
-        s1[SINT_RECALENTAMIENTO] = 1;
-        s1[SINT_LUCES_ENCENDIDAS] = 1;
-        ejecutar_diag_demo(ids[0], s1, "Empezo a subir la temperatura en trafico.");
-    }
-    if (total >= 2)
-    {
-        s2[SINT_FRENOS_SUAVES] = 1;
-        s2[SINT_VIBRACION_CARRO] = 1;
-        ejecutar_diag_demo(ids[1], s2, "El pedal se siente esponjoso al frenar fuerte.");
-    }
-    if (total >= 3)
-    {
-        s3[SINT_HUMO_NEGRO] = 1;
-        s3[SINT_PERDIDA_POTENCIA] = 1;
-        s3[SINT_CORCOBEO] = 1;
-        ejecutar_diag_demo(ids[2], s3, "Consume mucha gasolina y tironea en segunda.");
+        ejecutar_diag_demo(ids[i], "ABC123", s1, "Empezo a subir la temperatura en trafico.");
+        ejecutar_diag_demo(ids[i], "XYZ789", s2, "El pedal se siente esponjoso al frenar fuerte.");
+        ejecutar_diag_demo(ids[i], "MCN404", s3, "Consume mucha gasolina y tironea en segunda.");
     }
 }
 

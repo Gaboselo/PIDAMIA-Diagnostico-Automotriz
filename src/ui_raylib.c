@@ -576,16 +576,24 @@ void ui_encabezado(
     const char *rol_texto)
 {
     int tw;
+    int texto_x = 24;
 
     DrawRectangle(0, 0, ancho_ventana, 72, GetColor(UI_COL_HEADER));
+    DrawRectangle(0, 69, ancho_ventana, 3, GetColor(UI_COL_THOR));
+
+    if (logo_cargado)
+    {
+        ui_dibujar_logo(20, 10, 50);
+        texto_x = 82;
+    }
 
     if (titulo != NULL)
     {
-        ui_texto(24, 12, titulo, 26, UI_COL_BLANCO);
+        ui_texto(texto_x, 12, titulo, 26, UI_COL_BLANCO);
     }
     if (subtitulo != NULL)
     {
-        ui_texto(24, 42, subtitulo, 16, 0x94A3B8FF);
+        ui_texto(texto_x, 42, subtitulo, 16, 0xCAEAF6FF);
     }
 
     if (usuario != NULL)
@@ -596,6 +604,6 @@ void ui_encabezado(
     if (rol_texto != NULL)
     {
         tw = ui_medir_texto(rol_texto, 15);
-        ui_texto(ancho_ventana - tw - 24, 40, rol_texto, 15, 0x93C5FDFF);
+        ui_texto(ancho_ventana - tw - 24, 40, rol_texto, 15, UI_COL_THOR);
     }
 }
