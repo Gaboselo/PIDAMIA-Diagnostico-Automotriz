@@ -1,0 +1,31 @@
+# Resumen Técnico del Proyecto — PIDAMIA (Diagnóstico Automotriz en C)
+
+Usa este bloque como contexto inicial para otro asistente de IA:
+
+* **Proyecto y alcance:** Plataforma Inteligente para Diagnóstico Automotriz mediante IA (PIDAMIA), desarrollada en equipo de 2 estudiantes (duración estimada 18–20 semanas) para identificar fallas mecánicas, eléctricas y electrónicas, evaluar gravedad (Baja, Media, Alta, Crítica), estimar costos, calcular probabilidades, generar recomendaciones técnicas, mantener historial y emitir reportes.
+
+
+* **Roles confirmados:**
+* **Estudiante 1 (Samuel — Gestión Automotriz y Procesamiento de Datos):** vehículos, síntomas, base de conocimiento, estadísticas, historial, reportes y documentación de sus módulos.
+
+
+* **Estudiante 2 (usuario — Motor de IA y Sistema Experto):** sistema experto (mínimo 100 reglas), motor de probabilidades, red neuronal artificial, clasificadores (KNN, Perceptrón, Naive Bayes), recomendaciones e integración.
+
+
+
+
+* **Restricciones estrictas:** **NO** usar `struct`, listas enlazadas, pilas, colas, árboles, bibliotecas externas de IA ni frameworks de Machine Learning.
+
+
+* **Estructuras y tecnologías permitidas:** Lenguaje C puro, arreglos paralelos, matrices, punteros, memoria dinámica, bibliotecas estándar de C y archivos de texto/binarios.
+
+
+* **Entorno, repo y flujo Git:** Repositorio `PIDAMIA-Diagnostico-Automotriz` (con colaboradores incl. `IngSamuel67`), VS Code + `gcc` (MSYS2/MinGW), programación modular en `.h`/`.c` (`.vscode/`, `include/`, `src/`). Ramas: `main` protegida/integración, `feature/gestion-datos` y `feature/motor-ia`.
+
+
+* **Contrato de datos y decisiones de diseño:** Sincronización mediante índices numéricos compartidos (por ejemplo en `include/constantes.h`) para síntomas, fallas y gravedad, de modo que vectores/matrices de entrada y salida coincidan entre módulos. En el historial previo se propuso un catálogo base de 19 síntomas (`0`–`18`), 15 fallas (`0`–`14`) y 4 niveles de gravedad (`1`–`4`), además de un plan incremental para Estudiante 2: recomendaciones (`recomendaciones.h/.c`) -> sistema experto basado en matriz/archivo de reglas -> probabilidades/certeza -> KNN/Perceptrón/Naive Bayes -> red neuronal en C (sin confirmar aún en el repo visible).
+
+
+* **Funciones y firmas:** No se cerraron firmas ni prototipos definitivos de funciones en las fuentes ni en el acuerdo; el otro asistente debe proponerlas respetando `include/constantes.h` y la prohibición de `struct`.
+
+

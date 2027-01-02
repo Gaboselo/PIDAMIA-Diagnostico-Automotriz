@@ -34,7 +34,10 @@ Ningun modulo debe cambiar estos numeros sin acordarlo entre ambos:
 - **Consumo (`consumo`):** `km/L`.
 - **Costos (`costo_min_est`, `costo_max_est`):** `USD`.
 
-> Nota: Las funciones de chatbot en `diagnostico.h` quedan como funcionalidad secundaria; la prioridad inicial es el diagnostico base, sistema experto, probabilidades, clasificadores y red neuronal.
+> Nota: Las funciones de chatbot en `diagnostico.h` quedan como funcionalidad secundaria; por ahora `ia_chatbot_detectar_sintomas` devuelve 0 y `ia_chatbot_siguiente_sintoma` devuelve -1.
+
+**Codigos de retorno:** `IA_OK` (0), `IA_ERR_PARAMETRO` (-1), `IA_ERR_ARCHIVO` (-2), `IA_ERR_NO_INICIALIZADO` (-3).
+Detalles internos del motor en `docs/MOTOR_IA.md`. El motor ya esta listo para integrarse (diagnostico completo funcionando).
 
 ---
 
